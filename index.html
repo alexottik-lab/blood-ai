@@ -440,10 +440,18 @@ function switchTab(id, btn) {
 }
 
 async function askText(prompt) {
-  const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  return await res.text();
+  if (typeof puter === 'undefined') {
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://js.puter.com/v2/';
+      s.onload = res;
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  const reply = await puter.ai.chat(prompt);
+  if (typeof reply === 'string') return reply;
+  return reply?.message?.content || reply?.text || reply?.content || String(reply);
 }
 
 function escapeHtml(str) {
@@ -805,7 +813,19 @@ function toggleSynth() {
 }
 
 // Стартовое сообщение с аватаркой
-addAIMsg(document.getElementById('chatBox'), 'Привет! Я Blood AI. Спроси что угодно или нажми 🎤.');
+document.getElementById('chatInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    sendChat();
+  }
+});
+
+document.getElementById('hwInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    solveHomework();
+  }
+});addAIMsg(document.getElementById('chatBox'), 'Привет! Я Blood AI. Спроси что угодно или нажми 🎤.');
 </script>
 </body>
 </html>
