@@ -440,20 +440,42 @@ function switchTab(id, btn) {
 }
 
 async function askText(prompt) {
-  if (typeof puter === 'undefined') {
-    await new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = 'https://js.puter.com/v2/';
-      s.onload = res;
-      s.onerror = rej;
-      document.head.appendChild(s);
+  // 1. Новый POST-запрос к Pollinations
+  try {
+    const res = await fetch('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openai',
+        messages: [{ role: 'user', content: prompt }],
+        referrer: 'blood-ai'
+      })
     });
-  }
-  const reply = await puter.ai.chat(prompt);
-  if (typeof reply === 'string') return reply;
-  return reply?.message?.content || reply?.text || reply?.content || String(reply);
-}
+    if (res.ok) {
+      const data = await res.json();
+      const txt = data?.choices?.[0]?.message?.content;
+      if (txt) return txt;
+    }
+  } catch (e) {}
 
+  // 2. Резерв: Hack Club AI (бесплатно, без ключей и регистрации)
+  try {
+    const res2 = await fetch('https://ai.hackclub.com/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (res2.ok) {
+      const data2 = await res2.json();
+      const txt2 = data2?.choices?.[0]?.message?.content;
+      if (txt2) return txt2;
+    }
+  } catch (e) {}
+
+  throw new Error('Бесплатные API сейчас не отвечают, попробуй ещё раз чуть позже');
+}
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
