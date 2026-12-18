@@ -41,7 +41,7 @@
   }
   .pill svg { width: 28px; height: 28px; display: block; }
   .app {
-    width: 100%; max-width: 1150px; height: 82vh;
+    width: 100%; max-width: 1150px; height: 84vh;
     background: var(--bg);
     border: 1.5px solid var(--accent);
     border-radius: 14px;
@@ -73,45 +73,45 @@
     box-shadow: 0 0 12px rgba(255,30,30,0.5);
   }
   .content { padding: 20px; overflow-y: auto; }
-  .page { display: none; height: 100%; flex-direction: column; gap: 12px; }
+  .page { display: none; height: 100%; flex-direction: column; gap: 10px; }
   .page.active { display: flex; }
-  h2 { color: var(--accent); font-size: 18px; margin-bottom: 4px; }
+  h2 { color: var(--accent); font-size: 18px; margin-bottom: 2px; }
   textarea, input, select {
     background: var(--card); border: 1px solid #4a1212;
-    color: var(--text); padding: 10px; border-radius: 8px; outline: none; font-size: 14px;
+    color: var(--text); padding: 9px 10px; border-radius: 8px; outline: none; font-size: 13px;
   }
   textarea:focus, input:focus, select:focus { border-color: var(--accent); }
-  textarea { resize: vertical; min-height: 75px; }
+  textarea { resize: vertical; min-height: 68px; }
   .btn {
     background: var(--accent); color: #000; border: none;
-    padding: 9px 16px; border-radius: 8px; font-weight: 800;
+    padding: 9px 15px; border-radius: 8px; font-weight: 800;
     cursor: pointer; transition: 0.2s; font-size: 13px;
   }
   .btn:hover { background: #ff4d4d; box-shadow: 0 0 14px var(--accent); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn.ghost { background: var(--card); color: var(--text); border: 1px solid #4a1212; }
   .btn.ghost:hover { border-color: var(--accent); box-shadow: none; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .chat-box {
     flex: 1; background: var(--panel);
     border: 1px solid #3a0d0d; border-radius: 10px;
-    padding: 14px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 10px; min-height: 220px;
+    padding: 12px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 9px; min-height: 180px;
   }
   .msg {
-    padding: 10px 14px; border-radius: 10px; max-width: 88%;
-    white-space: pre-wrap; line-height: 1.45; font-size: 14px;
+    padding: 9px 13px; border-radius: 10px; max-width: 88%;
+    white-space: pre-wrap; line-height: 1.45; font-size: 13.5px;
   }
   .msg.user { align-self: flex-end; background: #3d0c0c; border: 1px solid var(--accent); }
   .msg.ai {
     align-self: flex-start; background: #1a0808; border: 1px solid #551111;
-    display: flex; gap: 10px; align-items: flex-start;
+    display: flex; gap: 9px; align-items: flex-start;
   }
-  .msg.ai .ai-avatar { width: 26px; height: 26px; flex-shrink: 0; margin-top: 1px; }
+  .msg.ai .ai-avatar { width: 24px; height: 24px; flex-shrink: 0; margin-top: 1px; }
   .msg.ai .ai-text { flex: 1; }
   .output-img, .output-video {
-    max-width: 100%; max-height: 340px; border-radius: 10px;
-    border: 1px solid var(--accent); display: none;
+    max-width: 100%; max-height: 300px; border-radius: 10px;
+    border: 1px solid var(--accent); display: none; background: #000;
   }
   .status { color: var(--muted); font-size: 12px; }
   .preset-chip {
@@ -132,6 +132,20 @@
     animation: pulse 0.8s infinite alternate;
   }
   @keyframes pulse { from { transform: scale(0.9); } to { transform: scale(1.25); } }
+  .progress-wrap {
+    width: 100%; height: 8px; background: #2a0a0a; border-radius: 999px; overflow: hidden;
+    display: none;
+  }
+  .progress-bar {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #8a0f0f, #ff1e1e);
+    transition: width 0.1s linear;
+  }
+  .file-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid #4a1212; color: var(--text);
+    padding: 7px 11px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .file-label:hover { border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -154,18 +168,6 @@
       </filter>
     </defs>
     <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bgGrad)" stroke="#ff1e1e" stroke-width="4"/>
-    <rect x="20" y="20" width="216" height="216" rx="42" fill="none" stroke="#550b0b" stroke-width="2" stroke-dasharray="12 8"/>
-    <g stroke="#ff1e1e" stroke-width="3" fill="none" opacity="0.85">
-      <path d="M128 28 L128 58"/>
-      <path d="M62 68 L92 84 L92 104"/>
-      <path d="M194 68 L164 84 L164 104"/>
-      <path d="M46 148 L78 140"/>
-      <path d="M210 148 L178 140"/>
-      <path d="M128 200 L128 228"/>
-      <circle cx="128" cy="52" r="4" fill="#ff1e1e"/>
-      <circle cx="56" cy="64" r="4" fill="#ff1e1e"/>
-      <circle cx="200" cy="64" r="4" fill="#ff1e1e"/>
-    </g>
     <path d="M128 48 C128 48 188 112 188 152 C188 186 161 212 128 212 C95 212 68 186 68 152 C68 112 128 48 128 48 Z" fill="#160404" stroke="url(#bloodGrad)" stroke-width="6" filter="url(#glow)"/>
     <path d="M82 148 Q128 112 174 148 Q128 184 82 148 Z" fill="#090202" stroke="#ff1e1e" stroke-width="4"/>
     <circle cx="128" cy="148" r="20" fill="url(#bloodGrad)" filter="url(#glow)"/>
@@ -196,8 +198,9 @@
   </div>
 
   <div class="content">
+    <!-- ЧАТ -->
     <div id="chat" class="page active">
-      <h2>Чат с Blood AI (локально)</h2>
+      <h2>Чат с Blood AI</h2>
       <div id="chatBox" class="chat-box"></div>
       <div class="row">
         <input id="chatInput" type="text" style="flex:1" placeholder="Напиши вопрос и жми Enter...">
@@ -205,13 +208,15 @@
         <button class="btn" onclick="sendChat()">Отправить</button>
       </div>
       <div class="row">
-        <label class="status"><input type="checkbox" id="ttsToggle" style="vertical-align:middle;"> Озвучивать ответы голосом</label>
+        <label class="status"><input type="checkbox" id="ttsToggle" style="vertical-align:middle;"> Озвучивать ответы</label>
+        <label class="status"><input type="checkbox" id="qwenToggle" style="vertical-align:middle;"> Нейросеть Qwen 2.5 (скачает ~300 МБ)</label>
         <button class="btn ghost" onclick="downloadText('chatBox', 'blood_ai_chat.txt')">💾 Скачать чат</button>
         <button class="btn ghost" onclick="clearChat()">Очистить</button>
       </div>
       <div class="status" id="chatStatus"></div>
     </div>
 
+    <!-- ДОМАШКА -->
     <div id="homework" class="page">
       <h2>Решение домашки</h2>
       <div class="row">
@@ -235,43 +240,80 @@
       <div id="hwResult" class="chat-box"></div>
     </div>
 
+    <!-- КАРТИНКИ -->
     <div id="image" class="page">
-      <h2>Локальный генератор артов (без лимитов)</h2>
+      <h2>Генератор артов (по тексту, без лимитов)</h2>
       <div class="row">
-        <span class="preset-chip" onclick="setImgPrompt('blood cyberpunk city neon rain')">Киберпанк</span>
-        <span class="preset-chip" onclick="setImgPrompt('dark demonic skull blood red moon')">Демон</span>
-        <span class="preset-chip" onclick="setImgPrompt('anime warrior crimson katana night')">Аниме-воин</span>
+        <span class="preset-chip" onclick="setImgPrompt('зимний город с белым снегом и девушка с красным шарфом')">Зима и девушка</span>
+        <span class="preset-chip" onclick="setImgPrompt('белый снежный городок ночью, огни в окнах')">Снежный город</span>
+        <span class="preset-chip" onclick="setImgPrompt('пушистый белый кот сидит на снегу')">Белый кот</span>
+        <span class="preset-chip" onclick="setImgPrompt('кровавый киберпанк город, неон, дождь')">Киберпанк</span>
+        <span class="preset-chip" onclick="setImgPrompt('тёмный демон с черепом, алая луна')">Демон</span>
       </div>
-      <textarea id="imgPrompt" placeholder="Опиши картинку..."></textarea>
+      <textarea id="imgPrompt" placeholder="Опиши картинку (снег, девушка, шарф, кот, город, лес, море, кровь...)..."></textarea>
       <div class="row">
         <button class="btn" onclick="generateImage()">Сгенерировать</button>
+        <button class="btn ghost" onclick="sendLastImageToVideo()">🎬 В видео как фон</button>
         <a id="imgDownload" class="btn ghost" style="display:none; text-decoration:none;" download="blood_ai.png">💾 Скачать PNG</a>
       </div>
-      <div class="status" id="imgStatus">Генерирует локально на Canvas — без лимитов и водяных знаков.</div>
+      <div class="status" id="imgStatus">Понимает ключевые слова: снег/белый, девушка/шарф, кот, лес, город, море, демон/кровь.</div>
       <img id="imgOut" class="output-img">
     </div>
 
+    <!-- ВИДЕО -->
     <div id="video" class="page">
-      <h2>Локальный генератор видео</h2>
-      <textarea id="vidPrompt" placeholder="Опиши сцену для видео..."></textarea>
+      <h2>Генератор видео (до 60 минут + своё фото)</h2>
+      <textarea id="vidPrompt" placeholder="Например: идет белый снег, девушка с красным шарфом идет по зимнему городу..."></textarea>
       <div class="row">
-        <select id="vidDuration">
-          <option value="3000">3 сек</option>
-          <option value="5000" selected>5 сек</option>
-          <option value="8000">8 сек</option>
-        </select>
-        <select id="vidEffect">
-          <option value="blood">Blood Embers</option>
-          <option value="glitch">Glitch Pulse</option>
-          <option value="zoom">Slow Zoom</option>
-        </select>
+        <label class="status">Длительность:
+          <select id="vidDuration">
+            <option value="3">3 сек</option>
+            <option value="5" selected>5 сек</option>
+            <option value="10">10 сек</option>
+            <option value="30">30 сек</option>
+            <option value="60">1 минута</option>
+            <option value="300">5 минут</option>
+            <option value="900">15 минут</option>
+            <option value="1800">30 минут</option>
+            <option value="3600">60 минут (1 час)</option>
+          </select>
+        </label>
+        <label class="status">Своё время (1–3600 сек):
+          <input id="vidCustomSec" type="number" min="1" max="3600" placeholder="сек" style="width:85px">
+        </label>
+        <label class="status">Эффект:
+          <select id="vidEffect">
+            <option value="auto">Авто (по тексту)</option>
+            <option value="snow">Снег</option>
+            <option value="rain">Дождь</option>
+            <option value="blood">Blood Embers</option>
+            <option value="glitch">Glitch Pulse</option>
+            <option value="zoom">Плавный зум</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="file-label">
+          🖼 Загрузить своё фото/фон
+          <input id="vidPhotoInput" type="file" accept="image/*" style="display:none" onchange="handleVideoPhoto(this)">
+        </label>
+        <button class="btn ghost" onclick="useLastImageAsPhoto()">Взять из «Картинки»</button>
+        <button class="btn ghost" onclick="clearVideoPhoto()">Убрать фото</button>
+        <span class="status" id="vidPhotoStatus">Фон: процедурный (по тексту)</span>
+      </div>
+      <div class="row">
         <button class="btn" id="genVidBtn" onclick="generateVideo()">Создать видео (.webm)</button>
+        <button class="btn ghost" id="cancelVidBtn" onclick="cancelVideoRender()" style="display:none">⏹ Отменить</button>
         <a id="vidDownload" class="btn ghost" style="display:none; text-decoration:none;" download="blood_ai_video.webm">💾 Скачать видео</a>
       </div>
-      <div class="status" id="vidStatus"></div>
-      <video id="vidOut" class="output-video" controls></video>
+      <div class="progress-wrap" id="vidProgressWrap">
+        <div class="progress-bar" id="vidProgressBar"></div>
+      </div>
+      <div class="status" id="vidStatus">Короткие видео (до 30 сек) рендерятся в 720p/30fps. Длинные (до 60 мин) собираются из бесшовного 10-сек цикла в компактном качестве, чтобы браузер не упал.</div>
+      <video id="vidOut" class="output-video" controls loop></video>
     </div>
 
+    <!-- КОД -->
     <div id="code" class="page">
       <h2>Lua / Помощник по коду</h2>
       <div class="row">
@@ -287,6 +329,7 @@
       <div id="codeResult" class="chat-box"></div>
     </div>
 
+    <!-- SYNTH -->
     <div id="synth" class="page">
       <h2>Blood Synth (Web Audio)</h2>
       <div class="synth-box">
@@ -302,6 +345,10 @@
 
 <script>
 const AVATAR_HTML = `<svg class="ai-avatar"><use href="#blood-avatar"/></svg>`;
+let lastGeneratedImageUrl = null;
+let uploadedPhotoImg = null;
+let uploadedPhotoName = '';
+let cancelVideoFlag = false;
 
 function addAIMsg(box, text) {
   const div = document.createElement('div');
@@ -357,6 +404,24 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
 function speakText(text) {
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
@@ -378,33 +443,447 @@ function downloadText(elementId, filename) {
   URL.revokeObjectURL(a.href);
 }
 
-// ===== ЛОКАЛЬНЫЙ ИИ QWEN 2.5 (Transformers.js) =====
-let generatorPromise = null;
-let aiBusy = false;
+// ===== ПАРСЕР ПРОМПТА И СЦЕНЫ =====
+function parsePrompt(prompt) {
+  const p = (prompt || '').toLowerCase();
+  const has = (...words) => words.some(w => p.includes(w));
+  const isRed = has('кров', 'красн', 'алый', 'ад', 'демон', 'череп', 'blood', 'red', 'demon', 'hell', 'skull');
+  const isSnow = has('снег', 'снеж', 'зим', 'зима', 'мороз', 'ёлк', 'елк', 'snow', 'winter', 'frost');
+  const isWhite = has('белый', 'белом', 'белым', 'white', 'светл');
+  const isRain = has('дождь', 'ливень', 'гроз', 'rain', 'storm');
+  const isCity = has('город', 'городок', 'улиц', 'кибер', 'неон', 'city', 'urban', 'cyber', 'neon');
+  const isGirl = has('девушк', 'девочк', 'девушка', 'аниме', 'воин', 'girl', 'woman', 'anime', 'warrior', 'person', 'люди', 'человек');
+  const isScarf = has('шарф', 'scarf');
+  const isCat = has('кот', 'кошка', 'котён', 'котен', 'cat', 'kitten');
+  const isForest = has('лес', 'дерев', 'ёлка', 'елка', 'forest', 'tree', 'pine');
+  const isSea = has('море', 'океан', 'волн', 'sea', 'ocean', 'wave', 'пляж', 'beach');
+  const isSpace = has('космос', 'звезд', 'звёзд', 'луна', 'планет', 'space', 'star', 'moon', 'night', 'ночь', 'ночью');
+  const isSunny = has('солнц', 'рассвет', 'закат', 'день', 'sun', 'sunset', 'sunrise', 'day');
+  const isGlitch = has('глитч', 'glitch', 'сбой');
 
-async function getLocalAI() {
-  if (!generatorPromise) {
-    generatorPromise = (async () => {
-      const status = document.getElementById('chatStatus');
-      if (status) status.textContent = 'Первый запуск: скачиваю локальную Qwen 2.5 (~300 МБ)...';
-      const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3');
-      return await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
-        dtype: 'q4',
-        progress_callback: (p) => {
-          if (status && p && p.progress) {
-            status.textContent = `Загрузка локального ИИ: ${Math.round(p.progress)}%`;
-          }
-        }
-      });
-    })();
-  }
-  return await generatorPromise;
+  let mood = 'blood';
+  if (isSnow || (isWhite && !isRed)) mood = 'snow';
+  else if (isCity && !isRed) mood = 'city';
+  else if (isSea) mood = 'sea';
+  else if (isSpace && !isRed) mood = 'space';
+  else if (isSunny && !isRed) mood = 'sunny';
+
+  return {
+    raw: p, isRed, isSnow, isWhite, isRain, isCity, isGirl, isScarf,
+    isCat, isForest, isSea, isSpace, isSunny, isGlitch, mood,
+    seed: hashString(prompt || 'blood ai')
+  };
 }
 
-async function askText(prompt, systemMsg = 'Ты Blood AI — полезный помощник. Отвечай на русском языке кратко и по делу.') {
-  const gen = await getLocalAI();
+function drawStarrySky(ctx, w, h, rnd, time, loop) {
+  const phase = (time / loop) * Math.PI * 2;
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * w;
+    const y = rnd() * h * 0.6;
+    const r = rnd() * 1.8 + 0.4;
+    const tw = 0.4 + 0.6 * Math.abs(Math.sin(phase * (1 + (i % 3)) + i));
+    ctx.fillStyle = `rgba(255,255,255,${tw * 0.85})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawPineTree(ctx, x, y, scale, snow) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#2b1708';
+  ctx.fillRect(-4, 0, 8, 24);
+  for (let i = 0; i < 3; i++) {
+    const topY = -65 + i * 24;
+    const halfW = 24 + i * 10;
+    ctx.beginPath();
+    ctx.moveTo(0, topY);
+    ctx.lineTo(-halfW, topY + 42);
+    ctx.lineTo(halfW, topY + 42);
+    ctx.closePath();
+    ctx.fillStyle = '#0d2e22';
+    ctx.fill();
+    if (snow) {
+      ctx.beginPath();
+      ctx.moveTo(0, topY);
+      ctx.lineTo(-halfW * 0.55, topY + 22);
+      ctx.lineTo(halfW * 0.55, topY + 22);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(235,245,255,0.92)';
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawGirlWithScarf(ctx, x, groundY, scale, phase, snow) {
+  ctx.save();
+  ctx.translate(x, groundY);
+  ctx.scale(scale, scale);
+
+  // Тень
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, 2, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  const walk = Math.sin(phase * 6);
+  // Ноги
+  ctx.strokeStyle = '#141824';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-5, -34); ctx.lineTo(-5 + walk * 9, 0);
+  ctx.moveTo(5, -34); ctx.lineTo(5 - walk * 9, 0);
+  ctx.stroke();
+
+  // Пальто/платье
+  ctx.fillStyle = snow ? '#d9e4f2' : '#1b1f2e';
+  ctx.beginPath();
+  ctx.moveTo(-16, -34);
+  ctx.lineTo(-12, -82);
+  ctx.quadraticCurveTo(0, -90, 12, -82);
+  ctx.lineTo(16, -34);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = snow ? '#8fa8c8' : '#ff1e1e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Голова и волосы
+  ctx.fillStyle = '#f2d0c4';
+  ctx.beginPath(); ctx.arc(0, -100, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = snow ? '#3a2a22' : '#120c0c';
+  ctx.beginPath(); ctx.arc(0, -103, 12.5, Math.PI, Math.PI * 2); ctx.fill();
+  // Хвостик/пряди колышутся
+  ctx.beginPath();
+  ctx.moveTo(-10, -103);
+  ctx.quadraticCurveTo(-26 - Math.sin(phase * 5) * 4, -94, -20, -76);
+  ctx.lineTo(-8, -88);
+  ctx.closePath();
+  ctx.fill();
+
+  // ШАРФ (длинный, развевающийся)
+  const scarfColor = '#e11d2e';
+  ctx.fillStyle = scarfColor;
+  ctx.beginPath();
+  ctx.ellipse(0, -82, 14, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Хвост шарфа волной
+  ctx.strokeStyle = scarfColor;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(8, -82);
+  const len = 68;
+  for (let i = 1; i <= 6; i++) {
+    const t = i / 6;
+    const sx = 8 + t * len;
+    const sy = -82 - t * 10 + Math.sin(phase * 7 + t * 6) * 10 * t;
+    ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCat(ctx, x, groundY, scale, phase) {
+  ctx.save();
+  ctx.translate(x, groundY);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, 2, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+  const tail = Math.sin(phase * 5) * 14;
+  ctx.strokeStyle = '#f4f6fa';
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(24, -18);
+  ctx.quadraticCurveTo(48, -36 + tail, 40, -64 + tail * 0.5);
+  ctx.stroke();
+
+  ctx.fillStyle = '#f4f6fa';
+  ctx.beginPath(); ctx.ellipse(0, -24, 26, 24, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-18, -50, 18, 0, Math.PI * 2); ctx.fill();
+  // Ушки
+  ctx.beginPath(); ctx.moveTo(-31, -60); ctx.lineTo(-26, -78); ctx.lineTo(-18, -64); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-14, -64); ctx.lineTo(-6, -78); ctx.lineTo(-3, -60); ctx.closePath(); ctx.fill();
+
+  // Глаза
+  const blink = Math.sin(phase * 3) > 0.92 ? 1 : 8;
+  ctx.fillStyle = '#1b1e2a';
+  ctx.beginPath(); ctx.ellipse(-24, -51, 2.5, blink * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-12, -51, 2.5, blink * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+  // Нос
+  ctx.fillStyle = '#ff8fa3';
+  ctx.beginPath(); ctx.arc(-18, -45, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawProceduralScene(ctx, w, h, prompt, time, loopDur, photoImg) {
+  const info = parsePrompt(prompt);
+  const rnd = mulberry32(info.seed);
+  const phase = (time / loopDur) * Math.PI * 2;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Если загружено своё фото — рисуем его с движением и эффектами
+  if (photoImg) {
+    const zoom = 1.06 + 0.04 * Math.sin(phase);
+    const panX = Math.sin(phase) * w * 0.015;
+    const panY = Math.cos(phase) * h * 0.015;
+    ctx.save();
+    ctx.translate(w / 2 + panX, h / 2 + panY);
+    ctx.scale(zoom, zoom);
+    const ir = photoImg.width / photoImg.height;
+    const cr = w / h;
+    let dw, dh;
+    if (ir > cr) { dh = h; dw = h * ir; } else { dw = w; dh = w / ir; }
+    ctx.drawImage(photoImg, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+
+    // Цветовой фильтр
+    if (info.mood === 'snow') {
+      ctx.fillStyle = 'rgba(180, 215, 255, 0.12)';
+      ctx.fillRect(0, 0, w, h);
+    } else if (info.mood === 'blood') {
+      ctx.fillStyle = 'rgba(160, 0, 0, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+    }
+  } else {
+    // Небо по настроению
+    let c0, c1, c2;
+    if (info.mood === 'snow') {
+      c0 = '#070d1f'; c1 = '#16233f'; c2 = '#6f87ad';
+    } else if (info.mood === 'city') {
+      c0 = '#070214'; c1 = '#24082c'; c2 = '#5a1045';
+    } else if (info.mood === 'sea') {
+      c0 = '#021124'; c1 = '#083152'; c2 = '#0e4b6e';
+    } else if (info.mood === 'sunny') {
+      c0 = '#1a0c24'; c1 = '#7a2b2b'; c2 = '#e07a3f';
+    } else {
+      c0 = '#0a0202'; c1 = '#2c0404'; c2 = '#5a0808';
+    }
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, c0);
+    sky.addColorStop(0.55, c1);
+    sky.addColorStop(1, c2);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Луна / солнце
+    const mx = w * 0.68 + Math.sin(phase) * 15;
+    const my = h * 0.23;
+    const mr = h * 0.085;
+    const glow = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 3.2);
+    if (info.mood === 'snow') {
+      glow.addColorStop(0, 'rgba(225, 240, 255, 0.95)');
+      glow.addColorStop(0.35, 'rgba(130, 175, 230, 0.45)');
+      glow.addColorStop(1, 'rgba(120, 170, 255, 0)');
+    } else {
+      glow.addColorStop(0, 'rgba(255, 90, 90, 0.95)');
+      glow.addColorStop(0.35, 'rgba(255, 20, 20, 0.5)');
+      glow.addColorStop(1, 'rgba(255, 0, 0, 0)');
+    }
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(mx, my, mr * 3.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = info.mood === 'snow' ? '#e8f1ff' : '#160202';
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+
+    if (info.isSpace || info.mood === 'snow') drawStarrySky(ctx, w, h, rnd, time, loopDur);
+
+    // Задний план
+    const groundY = h * 0.78;
+
+    if (info.isCity || info.isSnow) {
+      // Дома (со снегом, если снег)
+      const count = 16;
+      for (let i = 0; i < count; i++) {
+        const bw = w * (0.045 + rnd() * 0.05);
+        const bh = h * (0.14 + rnd() * 0.3);
+        const bx = (i / count) * w + (rnd() - 0.5) * 20;
+        const by = groundY - bh;
+        ctx.fillStyle = info.mood === 'snow' ? `rgb(${28 + Math.floor(rnd()*18)}, ${36 + Math.floor(rnd()*20)}, ${58 + Math.floor(rnd()*25)})` : `rgb(${18 + Math.floor(rnd()*20)}, ${7}, ${28 + Math.floor(rnd()*35)})`;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = info.mood === 'snow' ? '#8fb4e0' : '#ff1e1e';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+        if (info.isSnow) {
+          // Снежная шапка
+          ctx.fillStyle = '#eef6ff';
+          ctx.fillRect(bx - 2, by - 5, bw + 4, 6);
+        }
+        // Окна
+        for (let wy = by + 10; wy < groundY - 8; wy += 15) {
+          for (let wx = bx + 6; wx < bx + bw - 8; wx += 11) {
+            if (rnd() > 0.35) {
+              ctx.fillStyle = info.mood === 'snow' ? 'rgba(255, 220, 140, 0.9)' : 'rgba(255, 40, 40, 0.75)';
+              ctx.fillRect(wx, wy, 4.5, 7);
+            }
+          }
+        }
+      }
+    }
+
+    if (info.isForest) {
+      for (let i = 0; i < 14; i++) {
+        const tx = (i + 0.5) / 14 * w + (rnd() - 0.5) * 30;
+        drawPineTree(ctx, tx, groundY, 0.7 + rnd() * 0.6, info.isSnow);
+      }
+    }
+
+    if (info.mood === 'sea') {
+      for (let layer = 0; layer < 4; layer++) {
+        ctx.beginPath();
+        ctx.moveTo(0, groundY + layer * 18);
+        for (let x = 0; x <= w; x += 20) {
+          const y = groundY + layer * 18 + Math.sin(x * 0.018 + phase * (1 + layer * 0.5)) * 8;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+        ctx.fillStyle = `rgba(${10 + layer * 6}, ${45 + layer * 18}, ${80 + layer * 22}, 0.85)`;
+        ctx.fill();
+      }
+    } else {
+      // Земля / снег / горы
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 30) {
+        const y = groundY + Math.sin(x * 0.01 + info.seed) * 10;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h); ctx.closePath();
+      ctx.fillStyle = info.mood === 'snow' ? '#dbe8f8' : (info.isRed ? '#120202' : '#10131c');
+      ctx.fill();
+      // Снежные блики
+      if (info.isSnow) {
+        const sg = ctx.createLinearGradient(0, groundY, 0, h);
+        sg.addColorStop(0, 'rgba(255,255,255,0.85)');
+        sg.addColorStop(1, 'rgba(150,185,230,0.45)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, groundY + 6, w, h - groundY);
+      }
+    }
+
+    // Персонажи
+    if (info.isGirl) {
+      const gx = w * (0.25 + 0.5 * (0.5 + 0.5 * Math.sin(phase)));
+      drawGirlWithScarf(ctx, gx, groundY + 8, h / 420, phase, info.isSnow);
+    } else if (info.isCat) {
+      const cx = w * (0.3 + 0.4 * (0.5 + 0.5 * Math.sin(phase)));
+      drawCat(ctx, cx, groundY + 8, h / 380, phase);
+    } else if (info.isRed && !info.isGirl) {
+      // Силуэт демона на пике
+      const cx = w * 0.5;
+      ctx.fillStyle = '#050101';
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY - 40, 22, 38, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, groundY - 86, 16, 0, Math.PI * 2); ctx.fill();
+      // Рога
+      ctx.beginPath(); ctx.moveTo(cx - 12, groundY - 96); ctx.lineTo(cx - 24, groundY - 124); ctx.lineTo(cx - 4, groundY - 102); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + 12, groundY - 96); ctx.lineTo(cx + 24, groundY - 124); ctx.lineTo(cx + 4, groundY - 102); ctx.closePath(); ctx.fill();
+      // Глаза
+      ctx.fillStyle = '#ff1e1e';
+      ctx.beginPath(); ctx.arc(cx - 6, groundY - 87, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 6, groundY - 87, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Частицы: снег / дождь / кровь
+  const wantSnow = info.isSnow || (info.mood === 'snow');
+  const wantRain = info.isRain;
+  const wantBlood = info.isRed || info.mood === 'blood';
+
+  if (wantSnow) {
+    for (let i = 0; i < 180; i++) {
+      const baseX = rnd() * w;
+      const speed = (20 + rnd() * 55) * (h / 720);
+      const y = (rnd() * h + time * speed) % (h + 20) - 10;
+      const x = (baseX + Math.sin(phase + i) * 18 + time * 12) % w;
+      const r = 1 + rnd() * 2.6;
+      ctx.fillStyle = `rgba(255,255,255,${0.55 + rnd() * 0.4})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (wantRain) {
+    ctx.strokeStyle = 'rgba(180, 210, 255, 0.55)';
+    ctx.lineWidth = 1.3;
+    for (let i = 0; i < 120; i++) {
+      const x = (rnd() * w + time * 80) % w;
+      const y = (rnd() * h + time * 420) % h;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 8, y + 24);
+      ctx.stroke();
+    }
+  }
+  if (wantBlood && !wantSnow) {
+    for (let i = 0; i < 90; i++) {
+      const x = (rnd() * w + Math.sin(phase + i) * 20) % w;
+      const y = (rnd() * h - time * (30 + rnd() * 50) + h * 3) % h;
+      const r = 1.5 + rnd() * 3.2;
+      ctx.fillStyle = 'rgba(255, 30, 30, 0.78)';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Виньетка
+  const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.28, w / 2, h / 2, w * 0.72);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.72)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+}
+
+// ===== ЧАТ (быстрый офлайн + опционально Qwen) =====
+let qwenPipeline = null;
+let aiBusy = false;
+
+async function getQwen() {
+  if (!qwenPipeline) {
+    const status = document.getElementById('chatStatus');
+    if (status) status.textContent = 'Скачиваю Qwen 2.5 (~300 МБ, один раз)...';
+    const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3');
+    qwenPipeline = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+      dtype: 'q4',
+      progress_callback: (p) => {
+        if (status && p && p.progress) status.textContent = `Загрузка Qwen: ${Math.round(p.progress)}%`;
+      }
+    });
+  }
+  return qwenPipeline;
+}
+
+function fastOfflineAnswer(prompt) {
+  const p = prompt.trim().toLowerCase();
+  if (/^(привет|здравств|хай|hello|hi)/.test(p)) {
+    return 'Привет! Я Blood AI. Работаю локально в браузере. Спроси про снег/девушку/шарф в видео, домаху или Lua-скрипт.';
+  }
+  // Математика
+  const mathMatch = prompt.match(/^[\s\d+\-*/().%^]+$/);
+  if (mathMatch) {
+    try {
+      const val = Function('"use strict"; return (' + prompt.replace(/\^/g, '**') + ')')();
+      return `Ответ: ${val}`;
+    } catch (e) {}
+  }
+  if (p.includes('lua') || p.includes('roblox') || p.includes('скрипт')) {
+    return `Вот базовый шаблон Lua для Roblox:\n\nlocal Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nprint("Привет, " .. LP.Name)\n\nЛокальный ИИ включён в быстром режиме. Для развёрнутого объяснения отметь галочку "Нейросеть Qwen 2.5".`;
+  }
+  if (p.includes('снег') || p.includes('шарф') || p.includes('видео') || p.includes('фото')) {
+    return 'Во вкладке «Видео» напиши: «идет белый снег, девушка с красным шарфом идет по зимнему городу», выбери длительность (до 60 минут) и при желании загрузи своё фото как фон.';
+  }
+  return `Локальный Blood AI (быстрый режим): принял запрос «${prompt.slice(0, 140)}». Для глубоких ответов включи галочку «Нейросеть Qwen 2.5» в чате.`;
+}
+
+async function askText(prompt) {
+  const useQwen = document.getElementById('qwenToggle').checked;
+  if (!useQwen) {
+    return fastOfflineAnswer(prompt);
+  }
+  const gen = await getQwen();
   const messages = [
-    { role: 'system', content: systemMsg },
+    { role: 'system', content: 'Ты Blood AI — полезный помощник. Отвечай на русском языке кратко и по делу.' },
     { role: 'user', content: prompt }
   ];
   const out = await gen(messages, { max_new_tokens: 350, do_sample: false });
@@ -414,19 +893,13 @@ async function askText(prompt, systemMsg = 'Ты Blood AI — полезный �
   return String(txt || 'Пустой ответ').trim();
 }
 
-// ===== ЧАТ =====
-let recognition = null;
-let isListening = false;
-
+let recognition = null, isListening = false;
 function toggleMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const btn = document.getElementById('micBtn');
   const status = document.getElementById('chatStatus');
   if (!SR) { status.textContent = 'Голосовой ввод не поддерживается.'; return; }
-  if (isListening) {
-    recognition.stop(); isListening = false; btn.style.background = ''; status.textContent = '';
-    return;
-  }
+  if (isListening) { recognition.stop(); isListening = false; btn.style.background = ''; status.textContent = ''; return; }
   recognition = new SR();
   recognition.lang = 'ru-RU';
   recognition.onstart = () => { isListening = true; btn.style.background = '#ff1e1e'; status.textContent = 'Слушаю...'; };
@@ -452,7 +925,7 @@ async function sendChat() {
   input.value = '';
   box.scrollTop = box.scrollHeight;
 
-  const aiTextEl = addAIMsg(box, 'Думаю локально...');
+  const aiTextEl = addAIMsg(box, 'Думаю...');
   box.scrollTop = box.scrollHeight;
   aiBusy = true;
 
@@ -461,7 +934,7 @@ async function sendChat() {
     aiTextEl.textContent = reply;
     if (document.getElementById('ttsToggle').checked) speakText(reply);
   } catch (e) {
-    aiTextEl.textContent = 'Ошибка локального ИИ: ' + e.message;
+    aiTextEl.textContent = 'Ошибка: ' + e.message + '. Переключись на быстрый режим (сними галочку Qwen).';
   }
   aiBusy = false;
   status.textContent = '';
@@ -471,7 +944,7 @@ async function sendChat() {
 function clearChat() {
   const box = document.getElementById('chatBox');
   box.innerHTML = '';
-  addAIMsg(box, 'Чат очищен. Спрашивай заново — всё работает локально.');
+  addAIMsg(box, 'Чат очищен. Спрашивай заново.');
 }
 
 // ===== ДОМАШКА =====
@@ -497,15 +970,12 @@ async function solveHomework() {
   if (!task) return;
 
   box.insertAdjacentHTML('beforeend', `<div class="msg user">[${subject}] ${escapeHtml(task)}</div>`);
-  const aiTextEl = addAIMsg(box, 'Решаю локально...');
+  const aiTextEl = addAIMsg(box, 'Решаю...');
   box.scrollTop = box.scrollHeight;
   aiBusy = true;
 
   try {
-    aiTextEl.textContent = await askText(
-      `Реши задание по предмету "${subject}" по шагам, понятно для ученика:\n${task}`,
-      'Ты Blood AI, школьный помощник. Пиши по-русски, коротко и понятно.'
-    );
+    aiTextEl.textContent = await askText(`Предмет: ${subject}. Задание: ${task}`);
   } catch (e) {
     aiTextEl.textContent = 'Ошибка: ' + e.message;
   }
@@ -513,154 +983,11 @@ async function solveHomework() {
   box.scrollTop = box.scrollHeight;
 }
 
-// ===== ЛОКАЛЬНЫЙ ГЕНЕРАТОР КАРТИНОК (Canvas) =====
-function hashString(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function mulberry32(a) {
-  return function() {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
-function drawProceduralArt(canvas, prompt) {
-  const w = canvas.width, h = canvas.height;
-  const ctx = canvas.getContext('2d');
-  const seed = hashString(prompt || 'blood ai');
-  const rnd = mulberry32(seed);
-  const p = (prompt || '').toLowerCase();
-
-  const isCity = /city|urban|кибер|город|neon|неон|cyber/.test(p);
-  const isDemon = /demon|skull|чёрт|демон|череп|blood|кров/.test(p);
-  const isAnime = /anime|warrior|аниме|воин|katana|катана/.test(p);
-
-  // Небо / фон
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, isCity ? '#080314' : '#180202');
-  g.addColorStop(0.55, isCity ? '#250729' : '#3a0606');
-  g.addColorStop(1, '#050101');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-
-  // Луна / кровавое солнце
-  const sunX = w * (0.2 + rnd() * 0.6);
-  const sunY = h * (0.2 + rnd() * 0.2);
-  const sunR = 70 + rnd() * 50;
-  const sunGrad = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, sunR * 2.2);
-  sunGrad.addColorStop(0, 'rgba(255, 90, 90, 0.95)');
-  sunGrad.addColorStop(0.4, 'rgba(255, 20, 20, 0.55)');
-  sunGrad.addColorStop(1, 'rgba(255, 0, 0, 0)');
-  ctx.fillStyle = sunGrad;
-  ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 2.2, 0, Math.PI * 2); ctx.fill();
-
-  ctx.fillStyle = isDemon ? '#1b0303' : '#0d0d14';
-  ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
-
-  if (isCity) {
-    // Неоновые здания
-    for (let i = 0; i < 26; i++) {
-      const bw = 35 + rnd() * 55;
-      const bh = 80 + rnd() * 260;
-      const bx = rnd() * (w - bw);
-      const by = h - bh;
-      ctx.fillStyle = `rgb(${15 + Math.floor(rnd()*25)}, ${5 + Math.floor(rnd()*15)}, ${25 + Math.floor(rnd()*40)})`;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = rnd() > 0.5 ? '#ff1e1e' : '#ff00aa';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(bx, by, bw, bh);
-      // Окна
-      ctx.fillStyle = rnd() > 0.4 ? 'rgba(255, 40, 40, 0.7)' : 'rgba(255, 0, 140, 0.55)';
-      for (let wy = by + 10; wy < h - 10; wy += 16) {
-        for (let wx = bx + 6; wx < bx + bw - 8; wx += 12) {
-          if (rnd() > 0.35) ctx.fillRect(wx, wy, 5, 8);
-        }
-      }
-    }
-    // Сетка перспективы
-    ctx.strokeStyle = 'rgba(255, 30, 30, 0.35)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 14; i++) {
-      ctx.beginPath();
-      ctx.moveTo(w * 0.5 + (i - 7) * 45, h * 0.65);
-      ctx.lineTo(w * 0.5 + (i - 7) * 140, h);
-      ctx.stroke();
-    }
-  } else {
-    // Горы / силуэты
-    for (let layer = 0; layer < 3; layer++) {
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 40) {
-        const y = h * (0.55 + layer * 0.12) + Math.sin(x * 0.01 + seed + layer) * 55 + (rnd() - 0.5) * 30;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(${20 - layer*5}, ${4 - layer}, ${8 + layer*6}, ${0.85 - layer*0.1})`;
-      ctx.fill();
-    }
-  }
-
-  // Силуэт воина с катаной / фигура
-  if (isAnime || isDemon) {
-    const cx = w * 0.5 + (rnd() - 0.5) * 120;
-    const cy = h * 0.62;
-    ctx.fillStyle = '#030101';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 22, 34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx, cy - 46, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(cx - 18, cy + 20, 12, 85);
-    ctx.fillRect(cx + 6, cy + 20, 12, 85);
-    if (isAnime) {
-      ctx.strokeStyle = '#ff1e1e';
-      ctx.lineWidth = 4;
-      ctx.shadowColor = '#ff1e1e';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.moveTo(cx - 95, cy + 40);
-      ctx.lineTo(cx + 105, cy - 55);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
-  }
-
-  // Кровавый дождь / частицы
-  for (let i = 0; i < 180; i++) {
-    const x = rnd() * w;
-    const y = rnd() * h;
-    const len = 8 + rnd() * 28;
-    ctx.strokeStyle = rnd() > 0.3 ? 'rgba(255, 30, 30, 0.55)' : 'rgba(255, 90, 90, 0.4)';
-    ctx.lineWidth = 1 + rnd() * 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x - 6, y + len);
-    ctx.stroke();
-  }
-
-  // Виньетка
-  const vig = ctx.createRadialGradient(w/2, h/2, h*0.25, w/2, h/2, w*0.7);
-  vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(0,0,0,0.8)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, w, h);
-}
-
+// ===== КАРТИНКИ =====
 function setImgPrompt(text) { document.getElementById('imgPrompt').value = text; }
 
 function generateImage() {
-  const prompt = document.getElementById('imgPrompt').value.trim() || 'blood red cyberpunk';
+  const prompt = document.getElementById('imgPrompt').value.trim() || 'зимний город с белым снегом и девушка с красным шарфом';
   const imgOut = document.getElementById('imgOut');
   const status = document.getElementById('imgStatus');
   const dl = document.getElementById('imgDownload');
@@ -668,113 +995,262 @@ function generateImage() {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 768;
-  drawProceduralArt(canvas, prompt);
+  const ctx = canvas.getContext('2d');
+  const info = parsePrompt(prompt);
+  // Статичный кадр с фазой
+  drawProceduralScene(ctx, 1024, 768, prompt, 2.2, 10, null);
 
   const dataUrl = canvas.toDataURL('image/png');
+  lastGeneratedImageUrl = dataUrl;
   imgOut.src = dataUrl;
   imgOut.style.display = 'block';
   dl.href = dataUrl;
   dl.style.display = 'inline-block';
-  status.textContent = 'Готово локально (без лимитов): ' + prompt;
+  status.textContent = 'Готово: ' + prompt;
 }
 
-// ===== ЛОКАЛЬНОЕ ВИДЕО =====
+function sendLastImageToVideo() {
+  if (!lastGeneratedImageUrl) {
+    alert('Сначала сгенерируй картинку во вкладке «Картинки».');
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    uploadedPhotoImg = img;
+    uploadedPhotoName = 'Картинка из Blood AI';
+    document.getElementById('vidPhotoStatus').textContent = 'Фон: ' + uploadedPhotoName;
+    switchTab('video', [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.includes('Видео')));
+  };
+  img.src = lastGeneratedImageUrl;
+}
+
+// ===== ВИДЕО (до 60 минут + фото) =====
+function handleVideoPhoto(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      uploadedPhotoImg = img;
+      uploadedPhotoName = file.name;
+      document.getElementById('vidPhotoStatus').textContent = 'Фон: ' + file.name;
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function useLastImageAsPhoto() {
+  sendLastImageToVideo();
+}
+
+function clearVideoPhoto() {
+  uploadedPhotoImg = null;
+  uploadedPhotoName = '';
+  document.getElementById('vidPhotoStatus').textContent = 'Фон: процедурный (по тексту)';
+  document.getElementById('vidPhotoInput').value = '';
+}
+
+function cancelVideoRender() {
+  cancelVideoFlag = true;
+  document.getElementById('vidStatus').textContent = 'Отменяю рендер...';
+}
+
 async function generateVideo() {
-  const prompt = document.getElementById('vidPrompt').value.trim() || 'blood dark scene';
+  const prompt = document.getElementById('vidPrompt').value.trim() || 'идет белый снег, девушка с красным шарфом идет по зимнему городу';
   const status = document.getElementById('vidStatus');
   const vidOut = document.getElementById('vidOut');
   const dl = document.getElementById('vidDownload');
   const btn = document.getElementById('genVidBtn');
-  const duration = parseInt(document.getElementById('vidDuration').value, 10);
-  const effect = document.getElementById('vidEffect').value;
+  const cancelBtn = document.getElementById('cancelVidBtn');
+  const progWrap = document.getElementById('vidProgressWrap');
+  const progBar = document.getElementById('vidProgressBar');
 
+  const customSec = parseFloat(document.getElementById('vidCustomSec').value);
+  let duration = customSec > 0 ? Math.min(3600, Math.max(1, customSec)) : parseInt(document.getElementById('vidDuration').value, 10);
+  let effect = document.getElementById('vidEffect').value;
+  const info = parsePrompt(prompt);
+  if (effect === 'auto') {
+    if (info.isSnow) effect = 'snow';
+    else if (info.isRain) effect = 'rain';
+    else if (info.isGlitch) effect = 'glitch';
+    else if (info.isRed) effect = 'blood';
+    else effect = 'zoom';
+  }
+
+  cancelVideoFlag = false;
   btn.disabled = true;
-  status.textContent = 'Рендерю локальное видео...';
+  cancelBtn.style.display = 'inline-block';
+  dl.style.display = 'none';
+  progWrap.style.display = 'block';
+  progBar.style.width = '0%';
+
+  const isLong = duration > 30;
+  const w = isLong ? 640 : 1280;
+  const h = isLong ? 360 : 720;
+  const fps = isLong ? 20 : 30;
+  const loopDur = Math.min(duration, 10);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
 
   try {
-    const scene = document.createElement('canvas');
-    scene.width = 1280;
-    scene.height = 720;
-    drawProceduralArt(scene, prompt);
+    // Пробуем WebCodecs + webm-muxer (быстро и позволяет длинные до 1 часа)
+    let usedWebCodecs = false;
+    if (typeof VideoEncoder !== 'undefined') {
+      try {
+        const mod = await import('https://esm.sh/webm-muxer@5.0.3');
+        const Muxer = mod.Muxer || mod.default;
+        const Target = mod.ArrayBufferTarget;
+        if (Muxer && Target) {
+          status.textContent = isLong
+            ? `Готовлю компактный 1-часовой цикл (${duration} сек)...`
+            : `Рендерю ${duration} сек через WebCodecs...`;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = 1280;
-    canvas.height = 720;
-    const ctx = canvas.getContext('2d');
+          const bitrate = isLong ? 120_000 : 1_600_000;
+          const muxer = new Muxer({
+            target: new Target(),
+            video: { codec: 'V_VP9', width: w, height: h, frameRate: fps }
+          });
 
-    const stream = canvas.captureStream(30);
-    let mime = 'video/webm;codecs=vp9';
-    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
-    const recorder = new MediaRecorder(stream, { mimeType: mime });
-    const chunks = [];
-    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-    recorder.start();
+          let currentMeta = null;
+          const firstChunks = [];
 
-    const start = performance.now();
-    const seed = hashString(prompt);
-    const rnd = mulberry32(seed);
-    const particles = Array.from({ length: 55 }, () => ({
-      x: rnd() * 1280,
-      y: rnd() * 720,
-      r: rnd() * 4 + 1,
-      vy: rnd() * 3 + 1
-    }));
+          const encoder = new VideoEncoder({
+            output: (chunk, meta) => {
+              if (meta) currentMeta = meta;
+              if (duration <= loopDur + 0.01) {
+                muxer.addVideoChunk(chunk, meta);
+              } else {
+                firstChunks.push({
+                  type: chunk.type,
+                  timestamp: chunk.timestamp,
+                  duration: chunk.duration,
+                  data: new Uint8Array(chunk.byteLength)
+                });
+                chunk.copyTo(firstChunks[firstChunks.length - 1].data);
+              }
+            },
+            error: (e) => { throw new Error('VideoEncoder: ' + e.message); }
+          });
 
-    function frame(now) {
-      const t = Math.min((now - start) / duration, 1);
-      ctx.clearRect(0, 0, 1280, 720);
-      const scale = effect === 'zoom' ? 1.0 + 0.25 * t : 1.04 + 0.14 * t;
-      ctx.save();
-      ctx.translate(640, 360);
-      if (effect === 'glitch') ctx.rotate(Math.sin(t * 45) * 0.025);
-      else ctx.rotate(Math.sin(t * Math.PI * 2) * 0.015);
-      ctx.scale(scale, scale);
-      ctx.drawImage(scene, -640, -360, 1280, 720);
-      ctx.restore();
+          const config = { codec: 'vp09.00.10.08', width: w, height: h, bitrate, framerate: fps };
+          const support = await VideoEncoder.isConfigSupported(config).catch(() => ({ supported: false }));
+          if (support.supported) {
+            encoder.configure(config);
+            const framesToEncode = Math.round(loopDur * fps);
+            for (let i = 0; i < framesToEncode; i++) {
+              if (cancelVideoFlag) throw new Error('Отменено пользователем');
+              const t = i / fps;
+              drawProceduralScene(ctx, w, h, prompt, t, loopDur, uploadedPhotoImg);
+              const frame = new VideoFrame(canvas, {
+                timestamp: Math.round(t * 1e6),
+                duration: Math.round((1 / fps) * 1e6)
+              });
+              encoder.encode(frame, { keyFrame: i === 0 });
+              frame.close();
+              if (i % 5 === 0) {
+                progBar.style.width = Math.min(90, (i / framesToEncode) * 90) + '%';
+                await new Promise(r => setTimeout(r, 0));
+              }
+            }
+            await encoder.flush();
+            encoder.close();
 
-      if (effect === 'glitch') {
-        for (let i = 0; i < 6; i++) {
-          if (Math.random() > 0.6) {
-            const sy = Math.random() * 720;
-            const sh = Math.random() * 26 + 6;
-            const dx = (Math.random() - 0.5) * 45;
-            ctx.drawImage(canvas, 0, sy, 1280, sh, dx, sy, 1280, sh);
+            if (duration > loopDur + 0.01) {
+              const totalLoops = Math.ceil(duration / loopDur);
+              const targetUs = duration * 1e6;
+              const loopUs = loopDur * 1e6;
+              for (let c = 0; c < totalLoops; c++) {
+                if (cancelVideoFlag) throw new Error('Отменено пользователем');
+                const offset = c * loopUs;
+                for (const ch of firstChunks) {
+                  const ts = offset + ch.timestamp;
+                  if (ts >= targetUs) break;
+                  const dur = Math.min(ch.duration, targetUs - ts);
+                  const newChunk = new EncodedVideoChunk({
+                    type: ch.type,
+                    timestamp: ts,
+                    duration: dur,
+                    data: ch.data
+                  });
+                  muxer.addVideoChunk(newChunk, currentMeta);
+                }
+                if (c % 10 === 0) {
+                  progBar.style.width = (90 + (c / totalLoops) * 9) + '%';
+                  await new Promise(r => setTimeout(r, 0));
+                }
+              }
+            }
+
+            muxer.finalize();
+            const blob = new Blob([muxer.target.buffer], { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            vidOut.src = url;
+            vidOut.style.display = 'block';
+            dl.href = url;
+            dl.style.display = 'inline-block';
+            progBar.style.width = '100%';
+            status.textContent = `Видео готово! Длительность: ${duration} сек, размер: ${(blob.size / 1024 / 1024).toFixed(2)} МБ`;
+            usedWebCodecs = true;
           }
         }
+      } catch (e) {
+        if (e.message === 'Отменено пользователем') throw e;
+        console.warn('WebCodecs fallback:', e);
       }
-
-      if (effect === 'blood' || effect === 'glitch') {
-        ctx.fillStyle = 'rgba(255, 30, 30, 0.8)';
-        particles.forEach(p => {
-          p.y += p.vy;
-          if (p.y > 720) { p.y = -10; p.x = Math.random() * 1280; }
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-
-      if (t < 1) requestAnimationFrame(frame);
-      else recorder.stop();
     }
-    requestAnimationFrame(frame);
 
-    await new Promise(res => { recorder.onstop = res; });
+    if (!usedWebCodecs) {
+      // Fallback MediaRecorder (до 60 сек реально, длиннее — 10 сек цикл + плеер loop)
+      if (duration > 60) {
+        duration = 10;
+        status.textContent = 'WebCodecs недоступен, рендерю 10-секундный бесшовный цикл (на плеере включён loop)...';
+      }
+      const stream = canvas.captureStream(fps);
+      let mime = 'video/webm;codecs=vp9';
+      if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.start();
 
-    const blob = new Blob(chunks, { type: 'video/webm' });
-    const videoUrl = URL.createObjectURL(blob);
-    vidOut.src = videoUrl;
-    vidOut.style.display = 'block';
-    dl.href = videoUrl;
-    dl.style.display = 'inline-block';
-    status.textContent = 'Видео готово локально!';
+      const start = performance.now();
+      await new Promise((resolve, reject) => {
+        function frame(now) {
+          if (cancelVideoFlag) { recorder.stop(); reject(new Error('Отменено пользователем')); return; }
+          const elapsed = (now - start) / 1000;
+          const t = elapsed % loopDur;
+          drawProceduralScene(ctx, w, h, prompt, t, loopDur, uploadedPhotoImg);
+          progBar.style.width = Math.min(99, (elapsed / duration) * 100) + '%';
+          if (elapsed < duration) requestAnimationFrame(frame);
+          else { recorder.stop(); resolve(); }
+        }
+        requestAnimationFrame(frame);
+      });
+      await new Promise(res => { recorder.onstop = res; });
+
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      vidOut.src = url;
+      vidOut.style.display = 'block';
+      dl.href = url;
+      dl.style.display = 'inline-block';
+      progBar.style.width = '100%';
+      status.textContent = 'Видео готово (MediaRecorder)!';
+    }
   } catch (e) {
     status.textContent = 'Ошибка видео: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    cancelBtn.style.display = 'none';
   }
-  btn.disabled = false;
 }
 
-// ===== LUA / КОД =====
+// ===== КОД =====
 function setCodePrompt(text) { document.getElementById('codeInput').value = text; }
 
 async function generateCode() {
@@ -784,15 +1260,13 @@ async function generateCode() {
   if (!input) return;
 
   box.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(input)}</div>`);
-  const aiTextEl = addAIMsg(box, 'Пишу код локально...');
+  const aiTextEl = addAIMsg(box, 'Генерирую...');
   box.scrollTop = box.scrollHeight;
   aiBusy = true;
 
   try {
-    aiTextEl.textContent = await askText(
-      `Дай рабочий код и краткое объяснение на русском:\n${input}`,
-      'Ты Blood AI, эксперт по Lua и программированию. Отвечай по-русски с кодом.'
-    );
+    const reply = await askText('Lua/Roblox задача: ' + input);
+    aiTextEl.textContent = reply;
   } catch (e) {
     aiTextEl.textContent = 'Ошибка: ' + e.message;
   }
@@ -800,7 +1274,7 @@ async function generateCode() {
   box.scrollTop = box.scrollHeight;
 }
 
-// ===== BLOOD SYNTH =====
+// ===== SYNTH =====
 let audioCtx = null, synthTimer = null, synthPlaying = false, stepIndex = 0;
 
 function toggleSynth() {
@@ -876,7 +1350,7 @@ document.getElementById('hwInput').addEventListener('keydown', function(e) {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); solveHomework(); }
 });
 
-addAIMsg(document.getElementById('chatBox'), 'Привет! Я Blood AI. Работаю полностью локально: без ключей, регистраций и чужих лимитов. Спрашивай!');
+addAIMsg(document.getElementById('chatBox'), 'Привет! Я Blood AI. Теперь видео понимает текст (снег, девушка с шарфом, кот, город) и умеет работать с твоим фото до 60 минут.');
 </script>
 </body>
 </html>
