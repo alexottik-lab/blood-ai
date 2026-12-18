@@ -4,266 +4,93 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BLOOD AI</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='8' y='8' width='240' height='240' rx='52' fill='%23140404' stroke='%23ff1e1e' stroke-width='8'/%3E%3Cpath d='M128 48 C128 48 188 112 188 152 C188 186 161 212 128 212 C95 212 68 186 68 152 C68 112 128 48 128 48 Z' fill='%23160404' stroke='%23ff1e1e' stroke-width='8'/%3E%3Cpath d='M82 148 Q128 112 174 148 Q128 184 82 148 Z' fill='%23090202' stroke='%23ff1e1e' stroke-width='6'/%3E%3Ccircle cx='128' cy='148' r='20' fill='%23ff1e1e'/%3E%3Cellipse cx='128' cy='148' rx='6' ry='14' fill='%23090202'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --bg: #0a0505;
-    --panel: #140808;
-    --card: #1f0b0b;
-    --accent: #ff1e1e;
-    --accent-dim: #8a0f0f;
-    --text: #ffffff;
-    --muted: #a87a7a;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body {
-    background: radial-gradient(circle at 50% 0%, #2a0808 0%, var(--bg) 60%);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 16px;
-    overflow-x: hidden;
-  }
-  #bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-  .pill, .app { position: relative; z-index: 1; }
-  .pill {
-    display: flex; align-items: center; gap: 10px;
-    background: rgba(20, 8, 8, 0.85);
-    border: 1.5px solid var(--accent);
-    border-radius: 999px;
-    padding: 6px 22px 6px 8px;
-    font-weight: 800; font-size: 14px; letter-spacing: 1px;
-    color: var(--accent);
-    box-shadow: 0 0 18px rgba(255, 30, 30, 0.35);
-    margin-bottom: 18px;
-  }
-  .pill svg { width: 28px; height: 28px; display: block; }
-  .app {
-    width: 100%; max-width: 1150px; height: 84vh;
-    background: var(--bg);
-    border: 1.5px solid var(--accent);
-    border-radius: 14px;
-    display: grid; grid-template-columns: 220px 1fr;
-    overflow: hidden;
-    box-shadow: 0 0 35px rgba(255, 0, 0, 0.25);
-  }
-  .sidebar {
-    background: var(--panel);
-    border-right: 1px solid #3a0d0d;
-    padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
-  }
-  .logo {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    font-size: 18px; font-weight: 900; color: var(--accent);
-    text-shadow: 0 0 10px var(--accent); margin-bottom: 8px;
-  }
-  .logo svg { width: 38px; height: 38px; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(255,30,30,0.6)); }
-  .tab-btn {
-    background: var(--card); color: var(--muted);
-    border: 1px solid #3a0d0d; padding: 10px 12px;
-    border-radius: 8px; cursor: pointer; text-align: left;
-    font-weight: 600; font-size: 13px; transition: 0.2s;
-  }
-  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
-  .tab-btn.active {
-    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
-    color: #fff; border-color: var(--accent);
-    box-shadow: 0 0 12px rgba(255,30,30,0.5);
-  }
-  .content { padding: 20px; overflow-y: auto; }
-  .page { display: none; height: 100%; flex-direction: column; gap: 10px; }
-  .page.active { display: flex; }
-  h2 { color: var(--accent); font-size: 18px; margin-bottom: 2px; }
-  textarea, input, select {
-    background: var(--card); border: 1px solid #4a1212;
-    color: var(--text); padding: 9px 10px; border-radius: 8px; outline: none; font-size: 13px;
-  }
-  textarea:focus, input:focus, select:focus { border-color: var(--accent); }
-  textarea { resize: vertical; min-height: 68px; }
-  .btn {
-    background: var(--accent); color: #000; border: none;
-    padding: 9px 15px; border-radius: 8px; font-weight: 800;
-    cursor: pointer; transition: 0.2s; font-size: 13px;
-  }
-  .btn:hover { background: #ff4d4d; box-shadow: 0 0 14px var(--accent); }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn.ghost { background: var(--card); color: var(--text); border: 1px solid #4a1212; }
-  .btn.ghost:hover { border-color: var(--accent); box-shadow: none; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .chat-box {
-    flex: 1; background: var(--panel);
-    border: 1px solid #3a0d0d; border-radius: 10px;
-    padding: 12px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 9px; min-height: 180px;
-  }
-  .msg {
-    padding: 9px 13px; border-radius: 10px; max-width: 88%;
-    white-space: pre-wrap; line-height: 1.45; font-size: 13.5px;
-  }
-  .msg.user { align-self: flex-end; background: #3d0c0c; border: 1px solid var(--accent); }
-  .msg.ai {
-    align-self: flex-start; background: #1a0808; border: 1px solid #551111;
-    display: flex; gap: 9px; align-items: flex-start;
-  }
-  .msg.ai .ai-avatar { width: 24px; height: 24px; flex-shrink: 0; margin-top: 1px; }
-  .msg.ai .ai-text { flex: 1; }
-  .output-img, .output-video {
-    max-width: 100%; max-height: 300px; border-radius: 10px;
-    border: 1px solid var(--accent); display: none; background: #000;
-  }
-  .status { color: var(--muted); font-size: 12px; }
-  .preset-chip {
-    background: #2a0a0a; border: 1px solid #551111; color: var(--muted);
-    padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
-  }
-  .preset-chip:hover { color: #fff; border-color: var(--accent); }
-  .synth-box {
-    background: var(--panel); border: 1px solid #3a0d0d;
-    border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
-  }
-  .pulse-dot {
-    display: inline-block; width: 10px; height: 10px;
-    border-radius: 50%; background: #551111; margin-right: 8px;
-  }
-  .pulse-dot.live {
-    background: var(--accent); box-shadow: 0 0 12px var(--accent);
-    animation: pulse 0.8s infinite alternate;
-  }
-  @keyframes pulse { from { transform: scale(0.9); } to { transform: scale(1.25); } }
-  .progress-wrap {
-    width: 100%; height: 8px; background: #2a0a0a; border-radius: 999px; overflow: hidden;
-    display: none;
-  }
-  .progress-bar {
-    height: 100%; width: 0%; background: linear-gradient(90deg, #8a0f0f, #ff1e1e);
-    transition: width 0.1s linear;
-  }
-  .file-label {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--card); border: 1px solid #4a1212; color: var(--text);
-    padding: 7px 11px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600;
-  }
-  .file-label:hover { border-color: var(--accent); }
+  :root { --bg:#0a0505; --panel:#140808; --card:#1f0b0b; --accent:#ff1e1e; --accent-dim:#8a0f0f; --text:#fff; --muted:#a87a7a; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:radial-gradient(circle at 50% 0%,#2a0808 0%,var(--bg) 60%); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px; }
+  .pill { display:flex; align-items:center; gap:10px; background:rgba(20,8,8,.85); border:1.5px solid var(--accent); border-radius:999px; padding:6px 22px 6px 8px; font-weight:800; font-size:14px; color:var(--accent); box-shadow:0 0 18px rgba(255,30,30,.35); margin-bottom:16px; }
+  .app { width:100%; max-width:1180px; height:86vh; background:var(--bg); border:1.5px solid var(--accent); border-radius:14px; display:grid; grid-template-columns:210px 1fr; overflow:hidden; box-shadow:0 0 35px rgba(255,0,0,.25); }
+  .sidebar { background:var(--panel); border-right:1px solid #3a0d0d; padding:14px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
+  .logo { display:flex; align-items:center; justify-content:center; gap:8px; font-size:18px; font-weight:900; color:var(--accent); margin-bottom:8px; }
+  .tab-btn { background:var(--card); color:var(--muted); border:1px solid #3a0d0d; padding:10px 12px; border-radius:8px; cursor:pointer; text-align:left; font-weight:600; font-size:13px; transition:.2s; }
+  .tab-btn:hover,.tab-btn.active { color:#fff; border-color:var(--accent); background:linear-gradient(90deg,var(--accent-dim),var(--accent)); }
+  .content { padding:18px; overflow-y:auto; }
+  .page { display:none; height:100%; flex-direction:column; gap:10px; }
+  .page.active { display:flex; }
+  h2 { color:var(--accent); font-size:18px; }
+  textarea,input,select { background:var(--card); border:1px solid #4a1212; color:#fff; padding:9px 10px; border-radius:8px; outline:none; font-size:13px; }
+  textarea { resize:vertical; min-height:65px; }
+  .btn { background:var(--accent); color:#000; border:none; padding:9px 15px; border-radius:8px; font-weight:800; cursor:pointer; font-size:13px; }
+  .btn:hover { background:#ff4d4d; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn.ghost { background:var(--card); color:#fff; border:1px solid #4a1212; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .chat-box { flex:1; background:var(--panel); border:1px solid #3a0d0d; border-radius:10px; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:9px; min-height:180px; }
+  .msg { padding:9px 13px; border-radius:10px; max-width:88%; white-space:pre-wrap; line-height:1.4; font-size:13.5px; }
+  .msg.user { align-self:flex-end; background:#3d0c0c; border:1px solid var(--accent); }
+  .msg.ai { align-self:flex-start; background:#1a0808; border:1px solid #551111; }
+  .output-img,.output-video { max-width:100%; max-height:360px; border-radius:10px; border:1px solid var(--accent); display:none; background:#000; }
+  .status { color:var(--muted); font-size:12px; }
+  .progress-wrap { width:100%; height:8px; background:#2a0a0a; border-radius:999px; overflow:hidden; display:none; }
+  .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#8a0f0f,#ff1e1e); transition:width .1s linear; }
 </style>
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="blood-avatar" viewBox="0 0 256 256">
-    <defs>
-      <radialGradient id="bgGrad" cx="50%" cy="45%" r="60%">
-        <stop offset="0%" stop-color="#3d0a0a"/>
-        <stop offset="100%" stop-color="#090202"/>
-      </radialGradient>
-      <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#ff4d4d"/>
-        <stop offset="50%" stop-color="#ff1e1e"/>
-        <stop offset="100%" stop-color="#7a0606"/>
-      </linearGradient>
-      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="5" result="blur"/>
-        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-    </defs>
-    <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bgGrad)" stroke="#ff1e1e" stroke-width="4"/>
-    <path d="M128 48 C128 48 188 112 188 152 C188 186 161 212 128 212 C95 212 68 186 68 152 C68 112 128 48 128 48 Z" fill="#160404" stroke="url(#bloodGrad)" stroke-width="6" filter="url(#glow)"/>
-    <path d="M82 148 Q128 112 174 148 Q128 184 82 148 Z" fill="#090202" stroke="#ff1e1e" stroke-width="4"/>
-    <circle cx="128" cy="148" r="20" fill="url(#bloodGrad)" filter="url(#glow)"/>
-    <ellipse cx="128" cy="148" rx="6" ry="14" fill="#090202"/>
-    <circle cx="121" cy="140" r="4" fill="#ffffff" opacity="0.8"/>
-    <path d="M118 194 Q128 224 138 194 Z" fill="#ff1e1e" filter="url(#glow)"/>
-  </symbol>
-</svg>
-
-<canvas id="bgCanvas"></canvas>
-<div class="pill">
-  <svg><use href="#blood-avatar"/></svg>
-  <span>BLOOD AI</span>
-</div>
-
+<div class="pill">🩸 BLOOD AI</div>
 <div class="app">
   <div class="sidebar">
-    <div class="logo">
-      <svg><use href="#blood-avatar"/></svg>
-      <span>BLOOD AI</span>
-    </div>
-    <button class="tab-btn active" onclick="switchTab('chat', this)">💬 Чат</button>
-    <button class="tab-btn" onclick="switchTab('homework', this)">📚 Домашка</button>
-    <button class="tab-btn" onclick="switchTab('image', this)">🎨 Картинки</button>
-    <button class="tab-btn" onclick="switchTab('video', this)">🎬 Видео</button>
-    <button class="tab-btn" onclick="switchTab('code', this)">🧛 Lua / Код</button>
-    <button class="tab-btn" onclick="switchTab('synth', this)">🎵 Blood Synth</button>
+    <div class="logo">🩸 BLOOD AI</div>
+    <button class="tab-btn active" onclick="switchTab('chat',this)">💬 Чат</button>
+    <button class="tab-btn" onclick="switchTab('homework',this)">📚 Домашка</button>
+    <button class="tab-btn" onclick="switchTab('image',this)">🎨 Картинки</button>
+    <button class="tab-btn" onclick="switchTab('video',this)">🎬 Видео</button>
+    <button class="tab-btn" onclick="switchTab('code',this)">🧛 Lua / Код</button>
+    <button class="tab-btn" onclick="switchTab('synth',this)">🎵 Blood Synth</button>
   </div>
-
   <div class="content">
-    <!-- ЧАТ -->
     <div id="chat" class="page active">
       <h2>Чат с Blood AI</h2>
       <div id="chatBox" class="chat-box"></div>
       <div class="row">
         <input id="chatInput" type="text" style="flex:1" placeholder="Напиши вопрос и жми Enter...">
-        <button class="btn ghost" id="micBtn" onclick="toggleMic()" title="Голосовой ввод">🎤</button>
         <button class="btn" onclick="sendChat()">Отправить</button>
       </div>
       <div class="row">
-        <label class="status"><input type="checkbox" id="ttsToggle" style="vertical-align:middle;"> Озвучивать ответы</label>
-        <label class="status"><input type="checkbox" id="qwenToggle" style="vertical-align:middle;"> Нейросеть Qwen 2.5 (скачает ~300 МБ)</label>
-        <button class="btn ghost" onclick="downloadText('chatBox', 'blood_ai_chat.txt')">💾 Скачать чат</button>
+        <input id="userApiKey" type="text" style="flex:1" placeholder="Если бесплатные API лежат: вставь ключ OpenRouter (sk-or-v1-...)">
+        <button class="btn ghost" onclick="saveApiKey()">Сохранить ключ</button>
         <button class="btn ghost" onclick="clearChat()">Очистить</button>
       </div>
-      <div class="status" id="chatStatus"></div>
+      <div class="status" id="chatStatus">Пробует бесплатные ИИ-шлюзы. Ключ OpenRouter — для 100% стабильности.</div>
     </div>
 
-    <!-- ДОМАШКА -->
     <div id="homework" class="page">
-      <h2>Решение домашки</h2>
+      <h2>Домашка</h2>
       <div class="row">
-        <select id="subject">
-          <option>Математика</option>
-          <option>Русский язык</option>
-          <option>Физика</option>
-          <option>Информатика</option>
-          <option>История</option>
-          <option>Английский язык</option>
-          <option>Другое</option>
-        </select>
-        <input id="hwExpression" type="text" placeholder="Пример: 2+2*10">
+        <input id="hwExpression" type="text" placeholder="Пример: (12+8)*3/5" style="flex:1">
         <button class="btn" onclick="calcExpression()">Посчитать</button>
       </div>
       <textarea id="hwInput" placeholder="Вставь условие задачи..."></textarea>
       <div class="row">
         <button class="btn" onclick="solveHomework()">Решить по шагам</button>
-        <button class="btn ghost" onclick="downloadText('hwResult', 'blood_ai_homework.txt')">💾 Скачать решение</button>
       </div>
       <div id="hwResult" class="chat-box"></div>
     </div>
 
-    <!-- КАРТИНКИ -->
     <div id="image" class="page">
-      <h2>Генератор артов (по тексту, без лимитов)</h2>
+      <h2>Картинки (AI Flux по любому запросу)</h2>
+      <textarea id="imgPrompt" placeholder="Например: мопс сидит в вагоне поезда Сапсан, фотореализм, детализация..."></textarea>
       <div class="row">
-        <span class="preset-chip" onclick="setImgPrompt('зимний город с белым снегом и девушка с красным шарфом')">Зима и девушка</span>
-        <span class="preset-chip" onclick="setImgPrompt('белый снежный городок ночью, огни в окнах')">Снежный город</span>
-        <span class="preset-chip" onclick="setImgPrompt('пушистый белый кот сидит на снегу')">Белый кот</span>
-        <span class="preset-chip" onclick="setImgPrompt('кровавый киберпанк город, неон, дождь')">Киберпанк</span>
-        <span class="preset-chip" onclick="setImgPrompt('тёмный демон с черепом, алая луна')">Демон</span>
+        <button class="btn" id="genImgBtn" onclick="generateImage()">Сгенерировать нейросетью</button>
+        <button class="btn ghost" onclick="sendLastImageToVideo()">🎬 В видео как кадр</button>
+        <a id="imgDownload" class="btn ghost" style="display:none;text-decoration:none" download="blood_ai.png">💾 Скачать</a>
       </div>
-      <textarea id="imgPrompt" placeholder="Опиши картинку (снег, девушка, шарф, кот, город, лес, море, кровь...)..."></textarea>
-      <div class="row">
-        <button class="btn" onclick="generateImage()">Сгенерировать</button>
-        <button class="btn ghost" onclick="sendLastImageToVideo()">🎬 В видео как фон</button>
-        <a id="imgDownload" class="btn ghost" style="display:none; text-decoration:none;" download="blood_ai.png">💾 Скачать PNG</a>
-      </div>
-      <div class="status" id="imgStatus">Понимает ключевые слова: снег/белый, девушка/шарф, кот, лес, город, море, демон/кровь.</div>
+      <div class="status" id="imgStatus">Генерация через Flux. Если сработал бесплатный лимит — подожди или повтори.</div>
       <img id="imgOut" class="output-img">
     </div>
 
-    <!-- ВИДЕО -->
     <div id="video" class="page">
-      <h2>Генератор видео (до 60 минут + своё фото)</h2>
-      <textarea id="vidPrompt" placeholder="Например: идет белый снег, девушка с красным шарфом идет по зимнему городу..."></textarea>
+      <h2>Видео (AI-кадр по твоему тексту + анимация, до 60 минут)</h2>
+      <textarea id="vidPrompt" placeholder="Опиши сцену: мопс на Сапсане, снег в лесу, киберпанк-город, всё что угодно..."></textarea>
       <div class="row">
         <label class="status">Длительность:
           <select id="vidDuration">
@@ -271,1086 +98,465 @@
             <option value="5" selected>5 сек</option>
             <option value="10">10 сек</option>
             <option value="30">30 сек</option>
-            <option value="60">1 минута</option>
-            <option value="300">5 минут</option>
-            <option value="900">15 минут</option>
-            <option value="1800">30 минут</option>
-            <option value="3600">60 минут (1 час)</option>
+            <option value="60">1 мин</option>
+            <option value="300">5 мин</option>
+            <option value="600">10 мин</option>
+            <option value="1800">30 мин</option>
+            <option value="3600">60 мин (1 час)</option>
           </select>
-        </label>
-        <label class="status">Своё время (1–3600 сек):
-          <input id="vidCustomSec" type="number" min="1" max="3600" placeholder="сек" style="width:85px">
         </label>
         <label class="status">Эффект:
           <select id="vidEffect">
             <option value="auto">Авто (по тексту)</option>
+            <option value="zoompan">Зум + параллакс</option>
             <option value="snow">Снег</option>
             <option value="rain">Дождь</option>
-            <option value="blood">Blood Embers</option>
-            <option value="glitch">Glitch Pulse</option>
-            <option value="zoom">Плавный зум</option>
+            <option value="fire">Искры</option>
+            <option value="glitch">Глитч</option>
           </select>
         </label>
       </div>
       <div class="row">
-        <label class="file-label">
-          🖼 Загрузить своё фото/фон
-          <input id="vidPhotoInput" type="file" accept="image/*" style="display:none" onchange="handleVideoPhoto(this)">
-        </label>
+        <label class="btn ghost">🖼 Своё фото <input type="file" accept="image/*" style="display:none" onchange="handleVideoPhoto(this)"></label>
         <button class="btn ghost" onclick="useLastImageAsPhoto()">Взять из «Картинки»</button>
-        <button class="btn ghost" onclick="clearVideoPhoto()">Убрать фото</button>
-        <span class="status" id="vidPhotoStatus">Фон: процедурный (по тексту)</span>
+        <span class="status" id="vidPhotoStatus">Кадр: сгенерирует нейросеть по тексту</span>
       </div>
       <div class="row">
         <button class="btn" id="genVidBtn" onclick="generateVideo()">Создать видео (.webm)</button>
-        <button class="btn ghost" id="cancelVidBtn" onclick="cancelVideoRender()" style="display:none">⏹ Отменить</button>
-        <a id="vidDownload" class="btn ghost" style="display:none; text-decoration:none;" download="blood_ai_video.webm">💾 Скачать видео</a>
+        <button class="btn ghost" id="cancelVidBtn" onclick="cancelVideoRender()" style="display:none">⏹ Отмена</button>
+        <a id="vidDownload" class="btn ghost" style="display:none;text-decoration:none" download="blood_ai_video.webm">💾 Скачать видео</a>
       </div>
-      <div class="progress-wrap" id="vidProgressWrap">
-        <div class="progress-bar" id="vidProgressBar"></div>
-      </div>
-      <div class="status" id="vidStatus">Короткие видео (до 30 сек) рендерятся в 720p/30fps. Длинные (до 60 мин) собираются из бесшовного 10-сек цикла в компактном качестве, чтобы браузер не упал.</div>
+      <div class="progress-wrap" id="vidProgressWrap"><div class="progress-bar" id="vidProgressBar"></div></div>
+      <div class="status" id="vidStatus">Сначала генерирует AI-кадр по описанию, затем оживляет его. Никаких навязанных персонажей.</div>
       <video id="vidOut" class="output-video" controls loop></video>
     </div>
 
-    <!-- КОД -->
     <div id="code" class="page">
-      <h2>Lua / Помощник по коду</h2>
+      <h2>Lua / Код</h2>
+      <textarea id="codeInput" placeholder="Опиши задачу или вставь ошибку..."></textarea>
       <div class="row">
-        <span class="preset-chip" onclick="setCodePrompt('Напиши Lua-скрипт для Roblox: ESP игроков с рамками')">ESP</span>
-        <span class="preset-chip" onclick="setCodePrompt('Напиши Lua-скрипт для Roblox: поиск ProximityPrompt и телепорт')">AutoFarm</span>
-        <span class="preset-chip" onclick="setCodePrompt('Объясни ошибку в Lua-скрипте и исправь')">Фикс ошибки</span>
-      </div>
-      <textarea id="codeInput" placeholder="Опиши, какой скрипт нужен, или вставь ошибку..."></textarea>
-      <div class="row">
-        <button class="btn" onclick="generateCode()">Сгенерировать код</button>
-        <button class="btn ghost" onclick="downloadText('codeResult', 'blood_ai_code.txt')">💾 Скачать</button>
+        <button class="btn" onclick="generateCode()">Сгенерировать</button>
       </div>
       <div id="codeResult" class="chat-box"></div>
     </div>
 
-    <!-- SYNTH -->
     <div id="synth" class="page">
-      <h2>Blood Synth (Web Audio)</h2>
-      <div class="synth-box">
-        <div><span id="synthDot" class="pulse-dot"></span><span id="synthLabel">Синтезатор остановлен</span></div>
-        <div class="row">
-          <button class="btn" id="synthBtn" onclick="toggleSynth()">▶ Включить бит</button>
-          <label class="status">Темп: <input id="synthBpm" type="range" min="70" max="160" value="110" oninput="document.getElementById('bpmVal').textContent=this.value"> <span id="bpmVal">110</span> BPM</label>
-        </div>
+      <h2>Blood Synth</h2>
+      <div class="row">
+        <button class="btn" id="synthBtn" onclick="toggleSynth()">▶ Включить бит</button>
+        <input id="synthBpm" type="range" min="70" max="160" value="110">
       </div>
     </div>
   </div>
 </div>
 
 <script>
-const AVATAR_HTML = `<svg class="ai-avatar"><use href="#blood-avatar"/></svg>`;
-let lastGeneratedImageUrl = null;
-let uploadedPhotoImg = null;
-let uploadedPhotoName = '';
-let cancelVideoFlag = false;
-
-function addAIMsg(box, text) {
-  const div = document.createElement('div');
-  div.className = 'msg ai';
-  div.innerHTML = AVATAR_HTML + `<div class="ai-text">${escapeHtml(text)}</div>`;
-  box.appendChild(div);
-  return div.querySelector('.ai-text');
-}
-
-// ===== ФОН =====
-const bgCanvas = document.getElementById('bgCanvas');
-const bgCtx = bgCanvas.getContext('2d');
-let embers = [];
-function resizeBg() {
-  bgCanvas.width = window.innerWidth;
-  bgCanvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resizeBg);
-resizeBg();
-for (let i = 0; i < 55; i++) {
-  embers.push({
-    x: Math.random() * bgCanvas.width,
-    y: Math.random() * bgCanvas.height,
-    r: Math.random() * 2 + 0.5,
-    vy: -(Math.random() * 0.8 + 0.2),
-    vx: (Math.random() - 0.5) * 0.4,
-    a: Math.random() * 0.6 + 0.2
-  });
-}
-function drawBg() {
-  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-  for (const e of embers) {
-    e.x += e.vx; e.y += e.vy;
-    if (e.y < -10) { e.y = bgCanvas.height + 10; e.x = Math.random() * bgCanvas.width; }
-    bgCtx.beginPath();
-    bgCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-    bgCtx.fillStyle = `rgba(255, 40, 40, ${e.a})`;
-    bgCtx.fill();
-  }
-  requestAnimationFrame(drawBg);
-}
-drawBg();
+let lastImgEl = null;
+let uploadedImg = null;
+let cancelVid = false;
 
 function switchTab(id, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'chat') setTimeout(() => document.getElementById('chatInput').focus(), 50);
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function addMsg(box, cls, text){
+  const d=document.createElement('div'); d.className='msg '+cls; d.textContent=text; box.appendChild(d); box.scrollTop=box.scrollHeight; return d;
+}
+function clearChat(){ document.getElementById('chatBox').innerHTML=''; }
+
+function saveApiKey(){
+  localStorage.setItem('bloodai_key', document.getElementById('userApiKey').value.trim());
+  document.getElementById('chatStatus').textContent='Ключ сохранён в браузере.';
+}
+window.addEventListener('DOMContentLoaded', ()=>{
+  const k=localStorage.getItem('bloodai_key');
+  if(k) document.getElementById('userApiKey').value=k;
+});
+
+async function fetchTimeout(url, opts={}, ms=25000){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), ms);
+  try { return await fetch(url, {...opts, signal:ctrl.signal}); }
+  finally { clearTimeout(timer); }
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
+// ===== ЧАТ =====
+async function askAI(prompt) {
+  const status=document.getElementById('chatStatus');
+  const key=(document.getElementById('userApiKey').value||localStorage.getItem('bloodai_key')||'').trim();
 
-function hashString(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function mulberry32(a) {
-  return function() {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
-function speakText(text) {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const clean = text.replace(/[*#`_]/g, '').slice(0, 600);
-  const utter = new SpeechSynthesisUtterance(clean);
-  utter.lang = 'ru-RU';
-  utter.rate = 1.05;
-  window.speechSynthesis.speak(utter);
-}
-
-function downloadText(elementId, filename) {
-  const el = document.getElementById(elementId);
-  const text = el.innerText || el.textContent || '';
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-// ===== ПАРСЕР ПРОМПТА И СЦЕНЫ =====
-function parsePrompt(prompt) {
-  const p = (prompt || '').toLowerCase();
-  const has = (...words) => words.some(w => p.includes(w));
-  const isRed = has('кров', 'красн', 'алый', 'ад', 'демон', 'череп', 'blood', 'red', 'demon', 'hell', 'skull');
-  const isSnow = has('снег', 'снеж', 'зим', 'зима', 'мороз', 'ёлк', 'елк', 'snow', 'winter', 'frost');
-  const isWhite = has('белый', 'белом', 'белым', 'white', 'светл');
-  const isRain = has('дождь', 'ливень', 'гроз', 'rain', 'storm');
-  const isCity = has('город', 'городок', 'улиц', 'кибер', 'неон', 'city', 'urban', 'cyber', 'neon');
-  const isGirl = has('девушк', 'девочк', 'девушка', 'аниме', 'воин', 'girl', 'woman', 'anime', 'warrior', 'person', 'люди', 'человек');
-  const isScarf = has('шарф', 'scarf');
-  const isCat = has('кот', 'кошка', 'котён', 'котен', 'cat', 'kitten');
-  const isForest = has('лес', 'дерев', 'ёлка', 'елка', 'forest', 'tree', 'pine');
-  const isSea = has('море', 'океан', 'волн', 'sea', 'ocean', 'wave', 'пляж', 'beach');
-  const isSpace = has('космос', 'звезд', 'звёзд', 'луна', 'планет', 'space', 'star', 'moon', 'night', 'ночь', 'ночью');
-  const isSunny = has('солнц', 'рассвет', 'закат', 'день', 'sun', 'sunset', 'sunrise', 'day');
-  const isGlitch = has('глитч', 'glitch', 'сбой');
-
-  let mood = 'blood';
-  if (isSnow || (isWhite && !isRed)) mood = 'snow';
-  else if (isCity && !isRed) mood = 'city';
-  else if (isSea) mood = 'sea';
-  else if (isSpace && !isRed) mood = 'space';
-  else if (isSunny && !isRed) mood = 'sunny';
-
-  return {
-    raw: p, isRed, isSnow, isWhite, isRain, isCity, isGirl, isScarf,
-    isCat, isForest, isSea, isSpace, isSunny, isGlitch, mood,
-    seed: hashString(prompt || 'blood ai')
-  };
-}
-
-function drawStarrySky(ctx, w, h, rnd, time, loop) {
-  const phase = (time / loop) * Math.PI * 2;
-  for (let i = 0; i < 90; i++) {
-    const x = rnd() * w;
-    const y = rnd() * h * 0.6;
-    const r = rnd() * 1.8 + 0.4;
-    const tw = 0.4 + 0.6 * Math.abs(Math.sin(phase * (1 + (i % 3)) + i));
-    ctx.fillStyle = `rgba(255,255,255,${tw * 0.85})`;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  }
-}
-
-function drawPineTree(ctx, x, y, scale, snow) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.fillStyle = '#2b1708';
-  ctx.fillRect(-4, 0, 8, 24);
-  for (let i = 0; i < 3; i++) {
-    const topY = -65 + i * 24;
-    const halfW = 24 + i * 10;
-    ctx.beginPath();
-    ctx.moveTo(0, topY);
-    ctx.lineTo(-halfW, topY + 42);
-    ctx.lineTo(halfW, topY + 42);
-    ctx.closePath();
-    ctx.fillStyle = '#0d2e22';
-    ctx.fill();
-    if (snow) {
-      ctx.beginPath();
-      ctx.moveTo(0, topY);
-      ctx.lineTo(-halfW * 0.55, topY + 22);
-      ctx.lineTo(halfW * 0.55, topY + 22);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(235,245,255,0.92)';
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
-function drawGirlWithScarf(ctx, x, groundY, scale, phase, snow) {
-  ctx.save();
-  ctx.translate(x, groundY);
-  ctx.scale(scale, scale);
-
-  // Тень
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(0, 2, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-  const walk = Math.sin(phase * 6);
-  // Ноги
-  ctx.strokeStyle = '#141824';
-  ctx.lineWidth = 7;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-5, -34); ctx.lineTo(-5 + walk * 9, 0);
-  ctx.moveTo(5, -34); ctx.lineTo(5 - walk * 9, 0);
-  ctx.stroke();
-
-  // Пальто/платье
-  ctx.fillStyle = snow ? '#d9e4f2' : '#1b1f2e';
-  ctx.beginPath();
-  ctx.moveTo(-16, -34);
-  ctx.lineTo(-12, -82);
-  ctx.quadraticCurveTo(0, -90, 12, -82);
-  ctx.lineTo(16, -34);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = snow ? '#8fa8c8' : '#ff1e1e';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Голова и волосы
-  ctx.fillStyle = '#f2d0c4';
-  ctx.beginPath(); ctx.arc(0, -100, 11, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = snow ? '#3a2a22' : '#120c0c';
-  ctx.beginPath(); ctx.arc(0, -103, 12.5, Math.PI, Math.PI * 2); ctx.fill();
-  // Хвостик/пряди колышутся
-  ctx.beginPath();
-  ctx.moveTo(-10, -103);
-  ctx.quadraticCurveTo(-26 - Math.sin(phase * 5) * 4, -94, -20, -76);
-  ctx.lineTo(-8, -88);
-  ctx.closePath();
-  ctx.fill();
-
-  // ШАРФ (длинный, развевающийся)
-  const scarfColor = '#e11d2e';
-  ctx.fillStyle = scarfColor;
-  ctx.beginPath();
-  ctx.ellipse(0, -82, 14, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Хвост шарфа волной
-  ctx.strokeStyle = scarfColor;
-  ctx.lineWidth = 7;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(8, -82);
-  const len = 68;
-  for (let i = 1; i <= 6; i++) {
-    const t = i / 6;
-    const sx = 8 + t * len;
-    const sy = -82 - t * 10 + Math.sin(phase * 7 + t * 6) * 10 * t;
-    ctx.lineTo(sx, sy);
-  }
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawCat(ctx, x, groundY, scale, phase) {
-  ctx.save();
-  ctx.translate(x, groundY);
-  ctx.scale(scale, scale);
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(0, 2, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
-
-  const tail = Math.sin(phase * 5) * 14;
-  ctx.strokeStyle = '#f4f6fa';
-  ctx.lineWidth = 8;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(24, -18);
-  ctx.quadraticCurveTo(48, -36 + tail, 40, -64 + tail * 0.5);
-  ctx.stroke();
-
-  ctx.fillStyle = '#f4f6fa';
-  ctx.beginPath(); ctx.ellipse(0, -24, 26, 24, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(-18, -50, 18, 0, Math.PI * 2); ctx.fill();
-  // Ушки
-  ctx.beginPath(); ctx.moveTo(-31, -60); ctx.lineTo(-26, -78); ctx.lineTo(-18, -64); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(-14, -64); ctx.lineTo(-6, -78); ctx.lineTo(-3, -60); ctx.closePath(); ctx.fill();
-
-  // Глаза
-  const blink = Math.sin(phase * 3) > 0.92 ? 1 : 8;
-  ctx.fillStyle = '#1b1e2a';
-  ctx.beginPath(); ctx.ellipse(-24, -51, 2.5, blink * 0.4, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-12, -51, 2.5, blink * 0.4, 0, 0, Math.PI * 2); ctx.fill();
-  // Нос
-  ctx.fillStyle = '#ff8fa3';
-  ctx.beginPath(); ctx.arc(-18, -45, 2, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-}
-
-function drawProceduralScene(ctx, w, h, prompt, time, loopDur, photoImg) {
-  const info = parsePrompt(prompt);
-  const rnd = mulberry32(info.seed);
-  const phase = (time / loopDur) * Math.PI * 2;
-
-  ctx.clearRect(0, 0, w, h);
-
-  // Если загружено своё фото — рисуем его с движением и эффектами
-  if (photoImg) {
-    const zoom = 1.06 + 0.04 * Math.sin(phase);
-    const panX = Math.sin(phase) * w * 0.015;
-    const panY = Math.cos(phase) * h * 0.015;
-    ctx.save();
-    ctx.translate(w / 2 + panX, h / 2 + panY);
-    ctx.scale(zoom, zoom);
-    const ir = photoImg.width / photoImg.height;
-    const cr = w / h;
-    let dw, dh;
-    if (ir > cr) { dh = h; dw = h * ir; } else { dw = w; dh = w / ir; }
-    ctx.drawImage(photoImg, -dw / 2, -dh / 2, dw, dh);
-    ctx.restore();
-
-    // Цветовой фильтр
-    if (info.mood === 'snow') {
-      ctx.fillStyle = 'rgba(180, 215, 255, 0.12)';
-      ctx.fillRect(0, 0, w, h);
-    } else if (info.mood === 'blood') {
-      ctx.fillStyle = 'rgba(160, 0, 0, 0.16)';
-      ctx.fillRect(0, 0, w, h);
-    }
-  } else {
-    // Небо по настроению
-    let c0, c1, c2;
-    if (info.mood === 'snow') {
-      c0 = '#070d1f'; c1 = '#16233f'; c2 = '#6f87ad';
-    } else if (info.mood === 'city') {
-      c0 = '#070214'; c1 = '#24082c'; c2 = '#5a1045';
-    } else if (info.mood === 'sea') {
-      c0 = '#021124'; c1 = '#083152'; c2 = '#0e4b6e';
-    } else if (info.mood === 'sunny') {
-      c0 = '#1a0c24'; c1 = '#7a2b2b'; c2 = '#e07a3f';
-    } else {
-      c0 = '#0a0202'; c1 = '#2c0404'; c2 = '#5a0808';
-    }
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, c0);
-    sky.addColorStop(0.55, c1);
-    sky.addColorStop(1, c2);
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    // Луна / солнце
-    const mx = w * 0.68 + Math.sin(phase) * 15;
-    const my = h * 0.23;
-    const mr = h * 0.085;
-    const glow = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 3.2);
-    if (info.mood === 'snow') {
-      glow.addColorStop(0, 'rgba(225, 240, 255, 0.95)');
-      glow.addColorStop(0.35, 'rgba(130, 175, 230, 0.45)');
-      glow.addColorStop(1, 'rgba(120, 170, 255, 0)');
-    } else {
-      glow.addColorStop(0, 'rgba(255, 90, 90, 0.95)');
-      glow.addColorStop(0.35, 'rgba(255, 20, 20, 0.5)');
-      glow.addColorStop(1, 'rgba(255, 0, 0, 0)');
-    }
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(mx, my, mr * 3.2, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = info.mood === 'snow' ? '#e8f1ff' : '#160202';
-    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-
-    if (info.isSpace || info.mood === 'snow') drawStarrySky(ctx, w, h, rnd, time, loopDur);
-
-    // Задний план
-    const groundY = h * 0.78;
-
-    if (info.isCity || info.isSnow) {
-      // Дома (со снегом, если снег)
-      const count = 16;
-      for (let i = 0; i < count; i++) {
-        const bw = w * (0.045 + rnd() * 0.05);
-        const bh = h * (0.14 + rnd() * 0.3);
-        const bx = (i / count) * w + (rnd() - 0.5) * 20;
-        const by = groundY - bh;
-        ctx.fillStyle = info.mood === 'snow' ? `rgb(${28 + Math.floor(rnd()*18)}, ${36 + Math.floor(rnd()*20)}, ${58 + Math.floor(rnd()*25)})` : `rgb(${18 + Math.floor(rnd()*20)}, ${7}, ${28 + Math.floor(rnd()*35)})`;
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = info.mood === 'snow' ? '#8fb4e0' : '#ff1e1e';
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(bx, by, bw, bh);
-        if (info.isSnow) {
-          // Снежная шапка
-          ctx.fillStyle = '#eef6ff';
-          ctx.fillRect(bx - 2, by - 5, bw + 4, 6);
-        }
-        // Окна
-        for (let wy = by + 10; wy < groundY - 8; wy += 15) {
-          for (let wx = bx + 6; wx < bx + bw - 8; wx += 11) {
-            if (rnd() > 0.35) {
-              ctx.fillStyle = info.mood === 'snow' ? 'rgba(255, 220, 140, 0.9)' : 'rgba(255, 40, 40, 0.75)';
-              ctx.fillRect(wx, wy, 4.5, 7);
-            }
-          }
-        }
-      }
-    }
-
-    if (info.isForest) {
-      for (let i = 0; i < 14; i++) {
-        const tx = (i + 0.5) / 14 * w + (rnd() - 0.5) * 30;
-        drawPineTree(ctx, tx, groundY, 0.7 + rnd() * 0.6, info.isSnow);
-      }
-    }
-
-    if (info.mood === 'sea') {
-      for (let layer = 0; layer < 4; layer++) {
-        ctx.beginPath();
-        ctx.moveTo(0, groundY + layer * 18);
-        for (let x = 0; x <= w; x += 20) {
-          const y = groundY + layer * 18 + Math.sin(x * 0.018 + phase * (1 + layer * 0.5)) * 8;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-        ctx.fillStyle = `rgba(${10 + layer * 6}, ${45 + layer * 18}, ${80 + layer * 22}, 0.85)`;
-        ctx.fill();
-      }
-    } else {
-      // Земля / снег / горы
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 30) {
-        const y = groundY + Math.sin(x * 0.01 + info.seed) * 10;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h); ctx.closePath();
-      ctx.fillStyle = info.mood === 'snow' ? '#dbe8f8' : (info.isRed ? '#120202' : '#10131c');
-      ctx.fill();
-      // Снежные блики
-      if (info.isSnow) {
-        const sg = ctx.createLinearGradient(0, groundY, 0, h);
-        sg.addColorStop(0, 'rgba(255,255,255,0.85)');
-        sg.addColorStop(1, 'rgba(150,185,230,0.45)');
-        ctx.fillStyle = sg;
-        ctx.fillRect(0, groundY + 6, w, h - groundY);
-      }
-    }
-
-    // Персонажи
-    if (info.isGirl) {
-      const gx = w * (0.25 + 0.5 * (0.5 + 0.5 * Math.sin(phase)));
-      drawGirlWithScarf(ctx, gx, groundY + 8, h / 420, phase, info.isSnow);
-    } else if (info.isCat) {
-      const cx = w * (0.3 + 0.4 * (0.5 + 0.5 * Math.sin(phase)));
-      drawCat(ctx, cx, groundY + 8, h / 380, phase);
-    } else if (info.isRed && !info.isGirl) {
-      // Силуэт демона на пике
-      const cx = w * 0.5;
-      ctx.fillStyle = '#050101';
-      ctx.beginPath();
-      ctx.ellipse(cx, groundY - 40, 22, 38, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, groundY - 86, 16, 0, Math.PI * 2); ctx.fill();
-      // Рога
-      ctx.beginPath(); ctx.moveTo(cx - 12, groundY - 96); ctx.lineTo(cx - 24, groundY - 124); ctx.lineTo(cx - 4, groundY - 102); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(cx + 12, groundY - 96); ctx.lineTo(cx + 24, groundY - 124); ctx.lineTo(cx + 4, groundY - 102); ctx.closePath(); ctx.fill();
-      // Глаза
-      ctx.fillStyle = '#ff1e1e';
-      ctx.beginPath(); ctx.arc(cx - 6, groundY - 87, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx + 6, groundY - 87, 2.5, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // Частицы: снег / дождь / кровь
-  const wantSnow = info.isSnow || (info.mood === 'snow');
-  const wantRain = info.isRain;
-  const wantBlood = info.isRed || info.mood === 'blood';
-
-  if (wantSnow) {
-    for (let i = 0; i < 180; i++) {
-      const baseX = rnd() * w;
-      const speed = (20 + rnd() * 55) * (h / 720);
-      const y = (rnd() * h + time * speed) % (h + 20) - 10;
-      const x = (baseX + Math.sin(phase + i) * 18 + time * 12) % w;
-      const r = 1 + rnd() * 2.6;
-      ctx.fillStyle = `rgba(255,255,255,${0.55 + rnd() * 0.4})`;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  if (wantRain) {
-    ctx.strokeStyle = 'rgba(180, 210, 255, 0.55)';
-    ctx.lineWidth = 1.3;
-    for (let i = 0; i < 120; i++) {
-      const x = (rnd() * w + time * 80) % w;
-      const y = (rnd() * h + time * 420) % h;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - 8, y + 24);
-      ctx.stroke();
-    }
-  }
-  if (wantBlood && !wantSnow) {
-    for (let i = 0; i < 90; i++) {
-      const x = (rnd() * w + Math.sin(phase + i) * 20) % w;
-      const y = (rnd() * h - time * (30 + rnd() * 50) + h * 3) % h;
-      const r = 1.5 + rnd() * 3.2;
-      ctx.fillStyle = 'rgba(255, 30, 30, 0.78)';
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // Виньетка
-  const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.28, w / 2, h / 2, w * 0.72);
-  vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(0,0,0,0.72)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, w, h);
-}
-
-// ===== ЧАТ (быстрый офлайн + опционально Qwen) =====
-let qwenPipeline = null;
-let aiBusy = false;
-
-async function getQwen() {
-  if (!qwenPipeline) {
-    const status = document.getElementById('chatStatus');
-    if (status) status.textContent = 'Скачиваю Qwen 2.5 (~300 МБ, один раз)...';
-    const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3');
-    qwenPipeline = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
-      dtype: 'q4',
-      progress_callback: (p) => {
-        if (status && p && p.progress) status.textContent = `Загрузка Qwen: ${Math.round(p.progress)}%`;
-      }
+  // 1. Свой ключ OpenRouter
+  if(key.startsWith('sk-or-')){
+    status.textContent='Запрос к OpenRouter...';
+    const r=await fetchTimeout('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:'meta-llama/llama-3.3-70b-instruct:free',messages:[{role:'user',content:prompt}]})
     });
+    if(r.ok){ const d=await r.json(); const t=d?.choices?.[0]?.message?.content; if(t) return t; }
   }
-  return qwenPipeline;
+
+  // 2. Pollinations GET
+  try{
+    status.textContent='Запрос к Pollinations (GET)...';
+    const r=await fetchTimeout('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai-fast');
+    if(r.ok){ const t=await r.text(); if(t && t.trim() && !t.includes('error')) return t.trim(); }
+  }catch(e){}
+
+  // 3. Pollinations POST
+  for(const model of ['openai-fast','mistral','openai']){
+    try{
+      status.textContent='Запрос к Pollinations ('+model+')...';
+      const r=await fetchTimeout('https://text.pollinations.ai/openai',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model,messages:[{role:'user',content:prompt}],referrer:'blood-ai'})
+      });
+      if(r.ok){ const d=await r.json(); const t=d?.choices?.[0]?.message?.content; if(t) return t; }
+    }catch(e){}
+  }
+
+  // 4. Hack Club
+  try{
+    status.textContent='Запрос к Hack Club AI...';
+    const r=await fetchTimeout('https://ai.hackclub.com/chat/completions',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:[{role:'user',content:prompt}]})
+    });
+    if(r.ok){ const d=await r.json(); const t=d?.choices?.[0]?.message?.content; if(t) return t; }
+  }catch(e){}
+
+  // 5. KeylessAI
+  try{
+    status.textContent='Запрос к KeylessAI...';
+    const r=await fetchTimeout('https://keylessai.thryx.workers.dev/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer not-needed'},
+      body:JSON.stringify({model:'openai-fast',messages:[{role:'user',content:prompt}]})
+    });
+    if(r.ok){ const d=await r.json(); const t=d?.choices?.[0]?.message?.content; if(t) return t; }
+  }catch(e){}
+
+  throw new Error('Все бесплатные шлюзы сейчас недоступны (или заблокированы сетью). Вставь бесплатный ключ OpenRouter в поле выше — и чат заработает.');
 }
 
-function fastOfflineAnswer(prompt) {
-  const p = prompt.trim().toLowerCase();
-  if (/^(привет|здравств|хай|hello|hi)/.test(p)) {
-    return 'Привет! Я Blood AI. Работаю локально в браузере. Спроси про снег/девушку/шарф в видео, домаху или Lua-скрипт.';
+async function sendChat(){
+  const input=document.getElementById('chatInput'), box=document.getElementById('chatBox'), status=document.getElementById('chatStatus');
+  const text=input.value.trim(); if(!text) return;
+  addMsg(box,'user',text); input.value='';
+  const aiMsg=addMsg(box,'ai','Думаю...');
+  try{
+    aiMsg.textContent=await askAI(text);
+  }catch(e){
+    aiMsg.textContent='Ошибка: '+e.message;
   }
-  // Математика
-  const mathMatch = prompt.match(/^[\s\d+\-*/().%^]+$/);
-  if (mathMatch) {
-    try {
-      const val = Function('"use strict"; return (' + prompt.replace(/\^/g, '**') + ')')();
-      return `Ответ: ${val}`;
-    } catch (e) {}
-  }
-  if (p.includes('lua') || p.includes('roblox') || p.includes('скрипт')) {
-    return `Вот базовый шаблон Lua для Roblox:\n\nlocal Players = game:GetService("Players")\nlocal LP = Players.LocalPlayer\nprint("Привет, " .. LP.Name)\n\nЛокальный ИИ включён в быстром режиме. Для развёрнутого объяснения отметь галочку "Нейросеть Qwen 2.5".`;
-  }
-  if (p.includes('снег') || p.includes('шарф') || p.includes('видео') || p.includes('фото')) {
-    return 'Во вкладке «Видео» напиши: «идет белый снег, девушка с красным шарфом идет по зимнему городу», выбери длительность (до 60 минут) и при желании загрузи своё фото как фон.';
-  }
-  return `Локальный Blood AI (быстрый режим): принял запрос «${prompt.slice(0, 140)}». Для глубоких ответов включи галочку «Нейросеть Qwen 2.5» в чате.`;
-}
-
-async function askText(prompt) {
-  const useQwen = document.getElementById('qwenToggle').checked;
-  if (!useQwen) {
-    return fastOfflineAnswer(prompt);
-  }
-  const gen = await getQwen();
-  const messages = [
-    { role: 'system', content: 'Ты Blood AI — полезный помощник. Отвечай на русском языке кратко и по делу.' },
-    { role: 'user', content: prompt }
-  ];
-  const out = await gen(messages, { max_new_tokens: 350, do_sample: false });
-  let txt = out?.[0]?.generated_text;
-  if (Array.isArray(txt)) txt = txt[txt.length - 1]?.content;
-  else if (txt && typeof txt === 'object' && txt.content) txt = txt.content;
-  return String(txt || 'Пустой ответ').trim();
-}
-
-let recognition = null, isListening = false;
-function toggleMic() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const btn = document.getElementById('micBtn');
-  const status = document.getElementById('chatStatus');
-  if (!SR) { status.textContent = 'Голосовой ввод не поддерживается.'; return; }
-  if (isListening) { recognition.stop(); isListening = false; btn.style.background = ''; status.textContent = ''; return; }
-  recognition = new SR();
-  recognition.lang = 'ru-RU';
-  recognition.onstart = () => { isListening = true; btn.style.background = '#ff1e1e'; status.textContent = 'Слушаю...'; };
-  recognition.onresult = (e) => {
-    const text = e.results[0][0].transcript;
-    document.getElementById('chatInput').value = text;
-    status.textContent = 'Распознано: ' + text;
-  };
-  recognition.onerror = (e) => { status.textContent = 'Ошибка микрофона: ' + e.error; };
-  recognition.onend = () => { isListening = false; btn.style.background = ''; };
-  recognition.start();
-}
-
-async function sendChat() {
-  if (aiBusy) return;
-  const input = document.getElementById('chatInput');
-  const box = document.getElementById('chatBox');
-  const status = document.getElementById('chatStatus');
-  const text = input.value.trim();
-  if (!text) return;
-
-  box.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(text)}</div>`);
-  input.value = '';
-  box.scrollTop = box.scrollHeight;
-
-  const aiTextEl = addAIMsg(box, 'Думаю...');
-  box.scrollTop = box.scrollHeight;
-  aiBusy = true;
-
-  try {
-    const reply = await askText(text);
-    aiTextEl.textContent = reply;
-    if (document.getElementById('ttsToggle').checked) speakText(reply);
-  } catch (e) {
-    aiTextEl.textContent = 'Ошибка: ' + e.message + '. Переключись на быстрый режим (сними галочку Qwen).';
-  }
-  aiBusy = false;
-  status.textContent = '';
-  box.scrollTop = box.scrollHeight;
-}
-
-function clearChat() {
-  const box = document.getElementById('chatBox');
-  box.innerHTML = '';
-  addAIMsg(box, 'Чат очищен. Спрашивай заново.');
+  status.textContent='';
 }
 
 // ===== ДОМАШКА =====
-function calcExpression() {
-  const expr = document.getElementById('hwExpression').value.trim();
-  const box = document.getElementById('hwResult');
-  if (!expr) return;
-  try {
-    if (!/^[0-9+\-*/().\s%]+$/.test(expr)) throw new Error('Только цифры и знаки + - * / ( )');
-    const result = Function('"use strict"; return (' + expr + ')')();
-    box.insertAdjacentHTML('beforeend', `<div class="msg user">Пример: ${escapeHtml(expr)}</div>`);
-    addAIMsg(box, 'Ответ: ' + result);
-  } catch (e) {
-    addAIMsg(box, 'Ошибка: ' + e.message);
-  }
+function calcExpression(){
+  const expr=document.getElementById('hwExpression').value.trim();
+  const box=document.getElementById('hwResult'); if(!expr) return;
+  try{
+    if(!/^[0-9+\-*/().\s%^]+$/.test(expr)) throw new Error('Только цифры и + - * / ( )');
+    const res=Function('"use strict";return ('+expr.replace(/\^/g,'**')+')')();
+    addMsg(box,'user',expr); addMsg(box,'ai','Ответ: '+res);
+  }catch(e){ addMsg(box,'ai','Ошибка: '+e.message); }
+}
+async function solveHomework(){
+  const task=document.getElementById('hwInput').value.trim();
+  const box=document.getElementById('hwResult'); if(!task) return;
+  addMsg(box,'user',task);
+  const aiMsg=addMsg(box,'ai','Решаю...');
+  try{ aiMsg.textContent=await askAI('Реши задачу по шагам, кратко и понятно на русском:\n'+task); }
+  catch(e){ aiMsg.textContent='Ошибка: '+e.message; }
 }
 
-async function solveHomework() {
-  if (aiBusy) return;
-  const subject = document.getElementById('subject').value;
-  const task = document.getElementById('hwInput').value.trim();
-  const box = document.getElementById('hwResult');
-  if (!task) return;
-
-  box.insertAdjacentHTML('beforeend', `<div class="msg user">[${subject}] ${escapeHtml(task)}</div>`);
-  const aiTextEl = addAIMsg(box, 'Решаю...');
-  box.scrollTop = box.scrollHeight;
-  aiBusy = true;
-
-  try {
-    aiTextEl.textContent = await askText(`Предмет: ${subject}. Задание: ${task}`);
-  } catch (e) {
-    aiTextEl.textContent = 'Ошибка: ' + e.message;
-  }
-  aiBusy = false;
-  box.scrollTop = box.scrollHeight;
+// ===== КАРТИНКИ (AI Flux + прокси CORS) =====
+function buildImageSources(prompt, w, h){
+  const seed=Math.floor(Math.random()*1e6);
+  const raw=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed}&model=flux&nologo=true&enhance=true`;
+  const rawTurbo=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed+7}&model=turbo&nologo=true`;
+  const viaProxy=u=>`https://images.weserv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//,''))}&w=${w}&h=${h}&fit=cover&output=jpg&q=92`;
+  return [viaProxy(raw), viaProxy(rawTurbo), raw];
 }
 
-// ===== КАРТИНКИ =====
-function setImgPrompt(text) { document.getElementById('imgPrompt').value = text; }
-
-function generateImage() {
-  const prompt = document.getElementById('imgPrompt').value.trim() || 'зимний город с белым снегом и девушка с красным шарфом';
-  const imgOut = document.getElementById('imgOut');
-  const status = document.getElementById('imgStatus');
-  const dl = document.getElementById('imgDownload');
-
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 768;
-  const ctx = canvas.getContext('2d');
-  const info = parsePrompt(prompt);
-  // Статичный кадр с фазой
-  drawProceduralScene(ctx, 1024, 768, prompt, 2.2, 10, null);
-
-  const dataUrl = canvas.toDataURL('image/png');
-  lastGeneratedImageUrl = dataUrl;
-  imgOut.src = dataUrl;
-  imgOut.style.display = 'block';
-  dl.href = dataUrl;
-  dl.style.display = 'inline-block';
-  status.textContent = 'Готово: ' + prompt;
+function loadImageUrl(url){
+  return new Promise((res,rej)=>{
+    const i=new Image();
+    i.crossOrigin='anonymous';
+    i.onload=()=>res(i);
+    i.onerror=()=>rej(new Error('Не удалось загрузить кадр'));
+    i.src=url;
+  });
 }
 
-function sendLastImageToVideo() {
-  if (!lastGeneratedImageUrl) {
-    alert('Сначала сгенерируй картинку во вкладке «Картинки».');
-    return;
+async function aiImage(prompt, w=1024, h=768){
+  const candidates=buildImageSources(prompt,w,h);
+  let lastErr=null;
+  for(const url of candidates){
+    try{
+      const img=await loadImageUrl(url);
+      if(img.naturalWidth>0) return {img, url};
+    }catch(e){ lastErr=e; }
   }
-  const img = new Image();
-  img.onload = () => {
-    uploadedPhotoImg = img;
-    uploadedPhotoName = 'Картинка из Blood AI';
-    document.getElementById('vidPhotoStatus').textContent = 'Фон: ' + uploadedPhotoName;
-    switchTab('video', [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.includes('Видео')));
+  throw new Error('Не удалось получить картинку от нейросети (лимит 1/45с или блок сети). '+(lastErr?lastErr.message:''));
+}
+
+function setImgPrompt(t){ document.getElementById('imgPrompt').value=t; }
+
+async function generateImage(){
+  const prompt=document.getElementById('imgPrompt').value.trim()||'красивый пейзаж';
+  const imgOut=document.getElementById('imgOut'), status=document.getElementById('imgStatus'), dl=document.getElementById('imgDownload'), btn=document.getElementById('genImgBtn');
+  btn.disabled=true; status.textContent='Генерирую нейросетью Flux...'; dl.style.display='none';
+  try{
+    const {img,url}=await aiImage(prompt,1024,768);
+    lastImgEl=img;
+    imgOut.style.display='block'; imgOut.src=url;
+    dl.href=url; dl.style.display='inline-block';
+    status.textContent='Готово (AI): '+prompt;
+  }catch(e){
+    status.textContent='Ошибка: '+e.message;
+  }
+  btn.disabled=false;
+}
+
+function sendLastImageToVideo(){
+  if(!lastImgEl){ alert('Сначала сгенерируй картинку во вкладке «Картинки».'); return; }
+  uploadedImg=lastImgEl;
+  document.getElementById('vidPhotoStatus').textContent='Кадр: картинка из «Картинки»';
+  switchTab('video', [...document.querySelectorAll('.tab-btn')].find(b=>b.textContent.includes('Видео')));
+}
+
+// ===== ВИДЕО =====
+function handleVideoPhoto(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const i=new Image();
+    i.onload=()=>{ uploadedImg=i; document.getElementById('vidPhotoStatus').textContent='Кадр: '+f.name; };
+    i.src=rd.result;
   };
-  img.src = lastGeneratedImageUrl;
+  rd.readAsDataURL(f);
 }
+function useLastImageAsPhoto(){ sendLastImageToVideo(); }
+function cancelVideoRender(){ cancelVid=true; document.getElementById('vidStatus').textContent='Отмена...'; }
 
-// ===== ВИДЕО (до 60 минут + фото) =====
-function handleVideoPhoto(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      uploadedPhotoImg = img;
-      uploadedPhotoName = file.name;
-      document.getElementById('vidPhotoStatus').textContent = 'Фон: ' + file.name;
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function useLastImageAsPhoto() {
-  sendLastImageToVideo();
-}
-
-function clearVideoPhoto() {
-  uploadedPhotoImg = null;
-  uploadedPhotoName = '';
-  document.getElementById('vidPhotoStatus').textContent = 'Фон: процедурный (по тексту)';
-  document.getElementById('vidPhotoInput').value = '';
-}
-
-function cancelVideoRender() {
-  cancelVideoFlag = true;
-  document.getElementById('vidStatus').textContent = 'Отменяю рендер...';
-}
-
-async function generateVideo() {
-  const prompt = document.getElementById('vidPrompt').value.trim() || 'идет белый снег, девушка с красным шарфом идет по зимнему городу';
-  const status = document.getElementById('vidStatus');
-  const vidOut = document.getElementById('vidOut');
-  const dl = document.getElementById('vidDownload');
-  const btn = document.getElementById('genVidBtn');
-  const cancelBtn = document.getElementById('cancelVidBtn');
-  const progWrap = document.getElementById('vidProgressWrap');
-  const progBar = document.getElementById('vidProgressBar');
-
-  const customSec = parseFloat(document.getElementById('vidCustomSec').value);
-  let duration = customSec > 0 ? Math.min(3600, Math.max(1, customSec)) : parseInt(document.getElementById('vidDuration').value, 10);
-  let effect = document.getElementById('vidEffect').value;
-  const info = parsePrompt(prompt);
-  if (effect === 'auto') {
-    if (info.isSnow) effect = 'snow';
-    else if (info.isRain) effect = 'rain';
-    else if (info.isGlitch) effect = 'glitch';
-    else if (info.isRed) effect = 'blood';
-    else effect = 'zoom';
+function drawAnimatedFrame(ctx,w,h,img,effect,t,loopDur){
+  const phase=(t/loopDur)*Math.PI*2;
+  ctx.clearRect(0,0,w,h);
+  if(img){
+    const zoom=1.05+0.05*Math.sin(phase);
+    const dx=Math.sin(phase)*w*0.012;
+    const dy=Math.cos(phase)*h*0.010;
+    const ir=img.width/img.height, cr=w/h;
+    let dw,dh;
+    if(ir>cr){ dh=h; dw=h*ir; } else { dw=w; dh=w/ir; }
+    ctx.save();
+    ctx.translate(w/2+dx,h/2+dy);
+    ctx.scale(zoom,zoom);
+    ctx.drawImage(img,-dw/2,-dh/2,dw,dh);
+    ctx.restore();
   }
 
-  cancelVideoFlag = false;
-  btn.disabled = true;
-  cancelBtn.style.display = 'inline-block';
-  dl.style.display = 'none';
-  progWrap.style.display = 'block';
-  progBar.style.width = '0%';
+  if(effect==='snow'){
+    for(let i=0;i<180;i++){
+      const x=(i*97+Math.sin(t*1.5+i)*25+w*10)%w;
+      const y=(i*53+t*(40+(i%5)*20))%h;
+      ctx.fillStyle='rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.arc(x,y,1.5+(i%3),0,Math.PI*2); ctx.fill();
+    }
+  } else if(effect==='rain'){
+    ctx.strokeStyle='rgba(180,210,255,0.45)'; ctx.lineWidth=1.2;
+    for(let i=0;i<140;i++){
+      const x=(i*89+t*120)%w;
+      const y=(i*61+t*420)%h;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-6,y+20); ctx.stroke();
+    }
+  } else if(effect==='fire'){
+    for(let i=0;i<120;i++){
+      const x=(i*73+Math.sin(t*2+i)*18+w*10)%w;
+      const y=h-((i*41+t*(80+(i%4)*30))%h);
+      ctx.fillStyle=`rgba(255,${60+(i%5)*30},20,0.8)`;
+      ctx.beginPath(); ctx.arc(x,y,1.5+(i%3),0,Math.PI*2); ctx.fill();
+    }
+  } else if(effect==='glitch' && Math.random()>0.7){
+    for(let k=0;k<4;k++){
+      const sy=Math.random()*h, sh=Math.random()*20+4, sx=(Math.random()-0.5)*30;
+      ctx.drawImage(ctx.canvas,0,sy,w,sh,sx,sy,w,sh);
+    }
+  }
 
-  const isLong = duration > 30;
-  const w = isLong ? 640 : 1280;
-  const h = isLong ? 360 : 720;
-  const fps = isLong ? 20 : 30;
-  const loopDur = Math.min(duration, 10);
+  const v=ctx.createRadialGradient(w/2,h/2,h*0.3,w/2,h/2,w*0.7);
+  v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.6)');
+  ctx.fillStyle=v; ctx.fillRect(0,0,w,h);
+}
 
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
+async function generateVideo(){
+  const prompt=document.getElementById('vidPrompt').value.trim()||'красивый кинематографичный кадр';
+  const duration=Math.min(3600,Math.max(1,parseInt(document.getElementById('vidDuration').value,10)||5));
+  const effectSel=document.getElementById('vidEffect').value;
+  const pLow=prompt.toLowerCase();
+  let effect=effectSel;
+  if(effect==='auto'){
+    if(/снег|зим|snow/.test(pLow)) effect='snow';
+    else if(/дожд|rain/.test(pLow)) effect='rain';
+    else if(/огон|пожар|fire|искр/.test(pLow)) effect='fire';
+    else if(/глитч|glitch|сбой/.test(pLow)) effect='glitch';
+    else effect='zoompan';
+  }
 
-  try {
-    // Пробуем WebCodecs + webm-muxer (быстро и позволяет длинные до 1 часа)
-    let usedWebCodecs = false;
-    if (typeof VideoEncoder !== 'undefined') {
-      try {
-        const mod = await import('https://esm.sh/webm-muxer@5.0.3');
-        const Muxer = mod.Muxer || mod.default;
-        const Target = mod.ArrayBufferTarget;
-        if (Muxer && Target) {
-          status.textContent = isLong
-            ? `Готовлю компактный 1-часовой цикл (${duration} сек)...`
-            : `Рендерю ${duration} сек через WebCodecs...`;
+  const status=document.getElementById('vidStatus'), vidOut=document.getElementById('vidOut'), dl=document.getElementById('vidDownload');
+  const btn=document.getElementById('genVidBtn'), cancelBtn=document.getElementById('cancelVidBtn');
+  const pWrap=document.getElementById('vidProgressWrap'), pBar=document.getElementById('vidProgressBar');
+  cancelVid=false; btn.disabled=true; cancelBtn.style.display='inline-block';
+  pWrap.style.display='block'; pBar.style.width='0%'; dl.style.display='none';
 
-          const bitrate = isLong ? 120_000 : 1_600_000;
-          const muxer = new Muxer({
-            target: new Target(),
-            video: { codec: 'V_VP9', width: w, height: h, frameRate: fps }
-          });
+  try{
+    let sourceImg=uploadedImg;
+    if(!sourceImg){
+      status.textContent='Генерирую AI-кадр по твоему описанию...';
+      const {img}=await aiImage(prompt,1280,720);
+      sourceImg=img;
+    }
 
-          let currentMeta = null;
-          const firstChunks = [];
+    const isLong=duration>30;
+    const w=isLong?640:1280;
+    const h=isLong?360:720;
+    const fps=isLong?20:30;
+    const loopDur=Math.min(duration,8);
 
-          const encoder = new VideoEncoder({
-            output: (chunk, meta) => {
-              if (meta) currentMeta = meta;
-              if (duration <= loopDur + 0.01) {
-                muxer.addVideoChunk(chunk, meta);
-              } else {
-                firstChunks.push({
-                  type: chunk.type,
-                  timestamp: chunk.timestamp,
-                  duration: chunk.duration,
-                  data: new Uint8Array(chunk.byteLength)
-                });
-                chunk.copyTo(firstChunks[firstChunks.length - 1].data);
-              }
-            },
-            error: (e) => { throw new Error('VideoEncoder: ' + e.message); }
-          });
+    const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+    const ctx=canvas.getContext('2d');
 
-          const config = { codec: 'vp09.00.10.08', width: w, height: h, bitrate, framerate: fps };
-          const support = await VideoEncoder.isConfigSupported(config).catch(() => ({ supported: false }));
-          if (support.supported) {
-            encoder.configure(config);
-            const framesToEncode = Math.round(loopDur * fps);
-            for (let i = 0; i < framesToEncode; i++) {
-              if (cancelVideoFlag) throw new Error('Отменено пользователем');
-              const t = i / fps;
-              drawProceduralScene(ctx, w, h, prompt, t, loopDur, uploadedPhotoImg);
-              const frame = new VideoFrame(canvas, {
-                timestamp: Math.round(t * 1e6),
-                duration: Math.round((1 / fps) * 1e6)
-              });
-              encoder.encode(frame, { keyFrame: i === 0 });
-              frame.close();
-              if (i % 5 === 0) {
-                progBar.style.width = Math.min(90, (i / framesToEncode) * 90) + '%';
-                await new Promise(r => setTimeout(r, 0));
-              }
+    let done=false;
+    if(typeof VideoEncoder!=='undefined'){
+      try{
+        status.textContent='Рендер через WebCodecs...';
+        const muxMod=await import('https://esm.sh/webm-muxer@5.0.3');
+        const Muxer=muxMod.Muxer||muxMod.default;
+        const Target=muxMod.ArrayBufferTarget;
+        const muxer=new Muxer({target:new Target(),video:{codec:'V_VP9',width:w,height:h,frameRate:fps}});
+        let metaSaved=null;
+        const loopChunks=[];
+        const encoder=new VideoEncoder({
+          output:(chunk,meta)=>{
+            if(meta) metaSaved=meta;
+            if(duration<=loopDur){
+              muxer.addVideoChunk(chunk,meta);
+            } else {
+              const buf=new Uint8Array(chunk.byteLength);
+              chunk.copyTo(buf);
+              loopChunks.push({type:chunk.type,timestamp:chunk.timestamp,duration:chunk.duration,data:buf});
             }
-            await encoder.flush();
-            encoder.close();
+          },
+          error:e=>{ throw new Error('VideoEncoder: '+e.message); }
+        });
+        encoder.configure({codec:'vp09.00.10.08',width:w,height:h,bitrate:isLong?150000:1500000,framerate:fps});
+        const frames=Math.round(loopDur*fps);
+        for(let i=0;i<frames;i++){
+          if(cancelVid) throw new Error('Отменено');
+          drawAnimatedFrame(ctx,w,h,sourceImg,effect,i/fps,loopDur);
+          const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+          encoder.encode(vf,{keyFrame:i===0}); vf.close();
+          if(i%5===0){ pBar.style.width=Math.min(90,(i/frames)*90)+'%'; await new Promise(r=>setTimeout(r,0)); }
+        }
+        await encoder.flush(); encoder.close();
 
-            if (duration > loopDur + 0.01) {
-              const totalLoops = Math.ceil(duration / loopDur);
-              const targetUs = duration * 1e6;
-              const loopUs = loopDur * 1e6;
-              for (let c = 0; c < totalLoops; c++) {
-                if (cancelVideoFlag) throw new Error('Отменено пользователем');
-                const offset = c * loopUs;
-                for (const ch of firstChunks) {
-                  const ts = offset + ch.timestamp;
-                  if (ts >= targetUs) break;
-                  const dur = Math.min(ch.duration, targetUs - ts);
-                  const newChunk = new EncodedVideoChunk({
-                    type: ch.type,
-                    timestamp: ts,
-                    duration: dur,
-                    data: ch.data
-                  });
-                  muxer.addVideoChunk(newChunk, currentMeta);
-                }
-                if (c % 10 === 0) {
-                  progBar.style.width = (90 + (c / totalLoops) * 9) + '%';
-                  await new Promise(r => setTimeout(r, 0));
-                }
-              }
+        if(duration>loopDur){
+          const loops=Math.ceil(duration/loopDur);
+          const loopUs=loopDur*1e6, totalUs=duration*1e6;
+          for(let c=0;c<loops;c++){
+            if(cancelVid) throw new Error('Отменено');
+            const off=c*loopUs;
+            for(const ch of loopChunks){
+              const ts=off+ch.timestamp;
+              if(ts>=totalUs) break;
+              muxer.addVideoChunk(new EncodedVideoChunk({type:ch.type,timestamp:ts,duration:Math.min(ch.duration,totalUs-ts),data:ch.data}),metaSaved);
             }
-
-            muxer.finalize();
-            const blob = new Blob([muxer.target.buffer], { type: 'video/webm' });
-            const url = URL.createObjectURL(blob);
-            vidOut.src = url;
-            vidOut.style.display = 'block';
-            dl.href = url;
-            dl.style.display = 'inline-block';
-            progBar.style.width = '100%';
-            status.textContent = `Видео готово! Длительность: ${duration} сек, размер: ${(blob.size / 1024 / 1024).toFixed(2)} МБ`;
-            usedWebCodecs = true;
+            if(c%10===0){ pBar.style.width=(90+(c/loops)*9)+'%'; await new Promise(r=>setTimeout(r,0)); }
           }
         }
-      } catch (e) {
-        if (e.message === 'Отменено пользователем') throw e;
-        console.warn('WebCodecs fallback:', e);
+        muxer.finalize();
+        const blob=new Blob([muxer.target.buffer],{type:'video/webm'});
+        const vurl=URL.createObjectURL(blob);
+        vidOut.src=vurl; vidOut.style.display='block'; dl.href=vurl; dl.style.display='inline-block';
+        pBar.style.width='100%';
+        status.textContent=`Готово! Длительность: ${duration} сек, размер: ${(blob.size/1048576).toFixed(2)} МБ`;
+        done=true;
+      }catch(e){
+        if(e.message==='Отменено') throw e;
+        console.warn('WebCodecs fallback', e);
       }
     }
 
-    if (!usedWebCodecs) {
-      // Fallback MediaRecorder (до 60 сек реально, длиннее — 10 сек цикл + плеер loop)
-      if (duration > 60) {
-        duration = 10;
-        status.textContent = 'WebCodecs недоступен, рендерю 10-секундный бесшовный цикл (на плеере включён loop)...';
-      }
-      const stream = canvas.captureStream(fps);
-      let mime = 'video/webm;codecs=vp9';
-      if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
-      const recorder = new MediaRecorder(stream, { mimeType: mime });
-      const chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.start();
-
-      const start = performance.now();
-      await new Promise((resolve, reject) => {
-        function frame(now) {
-          if (cancelVideoFlag) { recorder.stop(); reject(new Error('Отменено пользователем')); return; }
-          const elapsed = (now - start) / 1000;
-          const t = elapsed % loopDur;
-          drawProceduralScene(ctx, w, h, prompt, t, loopDur, uploadedPhotoImg);
-          progBar.style.width = Math.min(99, (elapsed / duration) * 100) + '%';
-          if (elapsed < duration) requestAnimationFrame(frame);
-          else { recorder.stop(); resolve(); }
+    if(!done){
+      status.textContent='Рендер через MediaRecorder...';
+      const stream=canvas.captureStream(fps);
+      let mime='video/webm;codecs=vp9';
+      if(!MediaRecorder.isTypeSupported(mime)) mime='video/webm';
+      const rec=new MediaRecorder(stream,{mimeType:mime});
+      const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+      rec.start();
+      const start=performance.now();
+      await new Promise((resolve,reject)=>{
+        function loop(now){
+          if(cancelVid){ rec.stop(); reject(new Error('Отменено')); return; }
+          const elapsed=(now-start)/1000;
+          drawAnimatedFrame(ctx,w,h,sourceImg,effect,elapsed%loopDur,loopDur);
+          pBar.style.width=Math.min(99,(elapsed/duration)*100)+'%';
+          if(elapsed<duration) requestAnimationFrame(loop);
+          else { rec.stop(); resolve(); }
         }
-        requestAnimationFrame(frame);
+        requestAnimationFrame(loop);
       });
-      await new Promise(res => { recorder.onstop = res; });
-
-      const blob = new Blob(chunks, { type: 'video/webm' });
-      const url = URL.createObjectURL(blob);
-      vidOut.src = url;
-      vidOut.style.display = 'block';
-      dl.href = url;
-      dl.style.display = 'inline-block';
-      progBar.style.width = '100%';
-      status.textContent = 'Видео готово (MediaRecorder)!';
+      await new Promise(r=>{ rec.onstop=r; });
+      const blob=new Blob(chunks,{type:'video/webm'});
+      const vurl=URL.createObjectURL(blob);
+      vidOut.src=vurl; vidOut.style.display='block'; dl.href=vurl; dl.style.display='inline-block';
+      status.textContent='Видео готово (MediaRecorder)!';
     }
-  } catch (e) {
-    status.textContent = 'Ошибка видео: ' + e.message;
-  } finally {
-    btn.disabled = false;
-    cancelBtn.style.display = 'none';
+  }catch(e){
+    status.textContent='Ошибка видео: '+e.message;
+  }finally{
+    btn.disabled=false; cancelBtn.style.display='none';
   }
 }
 
 // ===== КОД =====
-function setCodePrompt(text) { document.getElementById('codeInput').value = text; }
-
-async function generateCode() {
-  if (aiBusy) return;
-  const input = document.getElementById('codeInput').value.trim();
-  const box = document.getElementById('codeResult');
-  if (!input) return;
-
-  box.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(input)}</div>`);
-  const aiTextEl = addAIMsg(box, 'Генерирую...');
-  box.scrollTop = box.scrollHeight;
-  aiBusy = true;
-
-  try {
-    const reply = await askText('Lua/Roblox задача: ' + input);
-    aiTextEl.textContent = reply;
-  } catch (e) {
-    aiTextEl.textContent = 'Ошибка: ' + e.message;
-  }
-  aiBusy = false;
-  box.scrollTop = box.scrollHeight;
+async function generateCode(){
+  const input=document.getElementById('codeInput').value.trim();
+  const box=document.getElementById('codeResult'); if(!input) return;
+  addMsg(box,'user',input);
+  const aiMsg=addMsg(box,'ai','Пишу...');
+  try{ aiMsg.textContent=await askAI('Дай рабочий Lua/Roblox код и объяснение на русском:\n'+input); }
+  catch(e){ aiMsg.textContent='Ошибка: '+e.message; }
 }
 
 // ===== SYNTH =====
-let audioCtx = null, synthTimer = null, synthPlaying = false, stepIndex = 0;
-
-function toggleSynth() {
-  const btn = document.getElementById('synthBtn');
-  const dot = document.getElementById('synthDot');
-  const label = document.getElementById('synthLabel');
-
-  if (synthPlaying) {
-    synthPlaying = false;
-    clearInterval(synthTimer);
-    if (audioCtx) audioCtx.suspend();
-    btn.textContent = '▶ Включить бит';
-    dot.classList.remove('live');
-    label.textContent = 'Синтезатор остановлен';
-    return;
-  }
-
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  audioCtx.resume();
-  synthPlaying = true;
-  stepIndex = 0;
-  btn.textContent = '⏹ Остановить';
-  dot.classList.add('live');
-  label.textContent = 'Играет Blood Synth...';
-
-  const bassPattern = [0, 0, 3, 0, 5, 0, 3, 0, 0, 0, 7, 0, 5, 3, 0, 0];
-
-  function playStep() {
-    if (!synthPlaying) return;
-    const bpm = parseInt(document.getElementById('synthBpm').value, 10);
-    const stepDur = (60 / bpm) / 2;
-    const now = audioCtx.currentTime;
-
-    const semitone = bassPattern[stepIndex % bassPattern.length];
-    const freq = 55 * Math.pow(2, semitone / 12);
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const filter = audioCtx.createBiquadFilter();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(freq, now);
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(420, now);
-    filter.frequency.exponentialRampToValueAtTime(120, now + stepDur);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + stepDur);
-
-    osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(now); osc.stop(now + stepDur);
-
-    if (stepIndex % 4 === 0) {
-      const kOsc = audioCtx.createOscillator();
-      const kGain = audioCtx.createGain();
-      kOsc.frequency.setValueAtTime(140, now);
-      kOsc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
-      kGain.gain.setValueAtTime(0.35, now);
-      kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      kOsc.connect(kGain); kGain.connect(audioCtx.destination);
-      kOsc.start(now); kOsc.stop(now + 0.2);
-    }
-    stepIndex++;
-  }
-
-  playStep();
-  synthTimer = setInterval(playStep, (60 / parseInt(document.getElementById('synthBpm').value, 10)) / 2 * 1000);
+let audioCtx=null, timer=null, playing=false;
+function toggleSynth(){
+  const btn=document.getElementById('synthBtn');
+  if(playing){ playing=false; clearInterval(timer); if(audioCtx) audioCtx.suspend(); btn.textContent='▶ Включить бит'; return; }
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume(); playing=true; btn.textContent='⏹ Остановить';
+  const bpm=parseInt(document.getElementById('synthBpm').value,10);
+  timer=setInterval(()=>{
+    if(!playing) return;
+    const now=audioCtx.currentTime;
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type='sawtooth'; o.frequency.setValueAtTime(55,now);
+    g.gain.setValueAtTime(0.15,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now+0.18);
+  }, (60/bpm)/2*1000);
 }
 
-// ===== ENTER И СТАРТ =====
-document.getElementById('chatInput').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+document.getElementById('chatInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); sendChat(); }
 });
-document.getElementById('hwInput').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); solveHomework(); }
-});
-
-addAIMsg(document.getElementById('chatBox'), 'Привет! Я Blood AI. Теперь видео понимает текст (снег, девушка с шарфом, кот, город) и умеет работать с твоим фото до 60 минут.');
 </script>
 </body>
 </html>
