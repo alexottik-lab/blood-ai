@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLOOD AI</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='8' y='8' width='240' height='240' rx='52' fill='%23140404' stroke='%23ff1e1e' stroke-width='8'/%3E%3Cpath d='M128 48 C128 48 188 112 188 152 C188 186 161 212 128 212 C95 212 68 186 68 152 C68 112 128 48 128 48 Z' fill='%23160404' stroke='%23ff1e1e' stroke-width='8'/%3E%3Cpath d='M82 148 Q128 112 174 148 Q128 184 82 148 Z' fill='%23090202' stroke='%23ff1e1e' stroke-width='6'/%3E%3Ccircle cx='128' cy='148' r='20' fill='%23ff1e1e'/%3E%3Cellipse cx='128' cy='148' rx='6' ry='14' fill='%23090202'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a0505;
+    --panel: #140808;
+    --card: #1f0b0b;
+    --accent: #ff1e1e;
+    --accent-dim: #8a0f0f;
+    --text: #ffffff;
+    --muted: #a87a7a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #2a0808 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .pill, .app { position: relative; z-index: 1; }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(20, 8, 8, 0.85);
+    border: 1.5px solid var(--accent);
+    border-radius: 999px;
+    padding: 6px 22px 6px 8px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    box-shadow: 0 0 18px rgba(255, 30, 30, 0.35);
+    margin-bottom: 18px;
+  }
+  .pill svg { width: 28px; height: 28px; display: block; }
+  .app {
+    width: 100%;
+    max-width: 1150px;
+    height: 82vh;
+    background: var(--bg);
+    border: 1.5px solid var(--accent);
+    border-radius: 14px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    overflow: hidden;
+    box-shadow: 0 0 35px rgba(255, 0, 0, 0.25);
+  }
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid #3a0d0d;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 10px var(--accent);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .logo svg { width: 38px; height: 38px; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(255,30,30,0.6)); }
+  .tab-btn {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid #3a0d0d;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    transition: 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active {
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(255,30,30,0.5);
+  }
+  .content { padding: 20px; overflow-y: auto; }
+  .page { display: none; height: 100%; flex-direction: column; gap: 12px; }
+  .page.active { display: flex; }
+  h2 { color: var(--accent); font-size: 18px; margin-bottom: 4px; }
+  textarea, input, select {
+    background: var(--card);
+    border: 1px solid #4a1212;
+    color: var(--text);
+    padding: 10px;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+  }
+  textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 75px; }
+  .btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 13px;
+  }
+  .btn:hover { background: #ff4d4d; box-shadow: 0 0 14px var(--accent); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.ghost { background: var(--card); color: var(--text); border: 1px solid #4a1212; }
+  .btn.ghost:hover { border-color: var(--accent); box-shadow: none; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .chat-box {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid #3a0d0d;
+    border-radius: 10px;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 220px;
+  }
+  .msg {
+    padding: 10px 14px;
+    border-radius: 10px;
+    max-width: 88%;
+    white-space: pre-wrap;
+    line-height: 1.45;
+    font-size: 14px;
+  }
+  .msg.user { align-self: flex-end; background: #3d0c0c; border: 1px solid var(--accent); }
+  .msg.ai {
+    align-self: flex-start;
+    background: #1a0808;
+    border: 1px solid #551111;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .msg.ai .ai-avatar {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .msg.ai .ai-text { flex: 1; }
+  .output-img, .output-video {
+    max-width: 100%;
+    max-height: 340px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    display: none;
+  }
+  .status { color: var(--muted); font-size: 12px; }
+  .preset-chip {
+    background: #2a0a0a;
+    border: 1px solid #551111;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .preset-chip:hover { color: #fff; border-color: var(--accent); }
+  .synth-box {
+    background: var(--panel);
+    border: 1px solid #3a0d0d;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pulse-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #551111;
+    margin-right: 8px;
+  }
+  .pulse-dot.live {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 0.8s infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(0.9); } to { transform: scale(1.25); } }
+</style>
+</head>
+<body>
+
+<!-- SVG-шаблон аватарки -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="blood-avatar" viewBox="0 0 256 256">
+    <defs>
+      <radialGradient id="bgGrad" cx="50%" cy="45%" r="60%">
+        <stop offset="0%" stop-color="#3d0a0a"/>
+        <stop offset="100%" stop-color="#090202"/>
+      </radialGradient>
+      <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff4d4d"/>
+        <stop offset="50%" stop-color="#ff1e1e"/>
+        <stop offset="100%" stop-color="#7a0606"/>
+      </linearGradient>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+    <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bgGrad)" stroke="#ff1e1e" stroke-width="4"/>
+    <rect x="20" y="20" width="216" height="216" rx="42" fill="none" stroke="#550b0b" stroke-width="2" stroke-dasharray="12 8"/>
+    <g stroke="#ff1e1e" stroke-width="3" fill="none" opacity="0.85">
+      <path d="M128 28 L128 58"/>
+      <path d="M62 68 L92 84 L92 104"/>
+      <path d="M194 68 L164 84 L164 104"/>
+      <path d="M46 148 L78 140"/>
+      <path d="M210 148 L178 140"/>
+      <path d="M128 200 L128 228"/>
+      <circle cx="128" cy="52" r="4" fill="#ff1e1e"/>
+      <circle cx="56" cy="64" r="4" fill="#ff1e1e"/>
+      <circle cx="200" cy="64" r="4" fill="#ff1e1e"/>
+    </g>
+    <path d="M128 48 C128 48 188 112 188 152 C188 186 161 212 128 212 C95 212 68 186 68 152 C68 112 128 48 128 48 Z" fill="#160404" stroke="url(#bloodGrad)" stroke-width="6" filter="url(#glow)"/>
+    <path d="M82 148 Q128 112 174 148 Q128 184 82 148 Z" fill="#090202" stroke="#ff1e1e" stroke-width="4"/>
+    <circle cx="128" cy="148" r="20" fill="url(#bloodGrad)" filter="url(#glow)"/>
+    <ellipse cx="128" cy="148" rx="6" ry="14" fill="#090202"/>
+    <circle cx="121" cy="140" r="4" fill="#ffffff" opacity="0.8"/>
+    <path d="M118 194 Q128 224 138 194 Z" fill="#ff1e1e" filter="url(#glow)"/>
+    <path d="M96 118 L160 118" stroke="#ff4d4d" stroke-width="2" opacity="0.5"/>
+    <path d="M90 168 L166 168" stroke="#ff4d4d" stroke-width="2" opacity="0.5"/>
+  </symbol>
+</svg>
+
+<canvas id="bgCanvas"></canvas>
+<div class="pill">
+  <svg><use href="#blood-avatar"/></svg>
+  <span>BLOOD AI</span>
+</div>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <svg><use href="#blood-avatar"/></svg>
+      <span>BLOOD AI</span>
+    </div>
+    <button class="tab-btn active" onclick="switchTab('chat', this)">💬 Чат</button>
+    <button class="tab-btn" onclick="switchTab('homework', this)">📚 Домашка</button>
+    <button class="tab-btn" onclick="switchTab('image', this)">🎨 Картинки</button>
+    <button class="tab-btn" onclick="switchTab('video', this)">🎬 Видео</button>
+    <button class="tab-btn" onclick="switchTab('code', this)">🧛 Lua / Код</button>
+    <button class="tab-btn" onclick="switchTab('synth', this)">🎵 Blood Synth</button>
+  </div>
+
+  <div class="content">
+    <div id="chat" class="page active">
+      <h2>Чат с Blood AI</h2>
+      <div id="chatBox" class="chat-box"></div>
+      <div class="row">
+        <input id="chatInput" type="text" style="flex:1" placeholder="Напиши вопрос...">
+        <button class="btn ghost" id="micBtn" onclick="toggleMic()" title="Голосовой ввод">🎤</button>
+        <button class="btn" onclick="sendChat()">Отправить</button>
+      </div>
+      <div class="row">
+        <label class="status"><input type="checkbox" id="ttsToggle" style="vertical-align:middle;"> Озвучивать ответы голосом</label>
+        <button class="btn ghost" onclick="downloadText('chatBox', 'blood_ai_chat.txt')">💾 Скачать чат</button>
+        <button class="btn ghost" onclick="clearChat()">Очистить</button>
+      </div>
+      <div class="status" id="chatStatus"></div>
+    </div>
+
+    <div id="homework" class="page">
+      <h2>Решение домашки</h2>
+      <div class="row">
+        <select id="subject">
+          <option>Математика</option>
+          <option>Русский язык</option>
+          <option>Физика</option>
+          <option>Информатика</option>
+          <option>История</option>
+          <option>Английский язык</option>
+          <option>Другое</option>
+        </select>
+        <input id="hwExpression" type="text" placeholder="Пример: 2+2*10">
+        <button class="btn" onclick="calcExpression()">Посчитать</button>
+      </div>
+      <textarea id="hwInput" placeholder="Вставь условие задачи..."></textarea>
+      <div class="row">
+        <button class="btn" onclick="solveHomework()">Решить по шагам</button>
+        <button class="btn ghost" onclick="downloadText('hwResult', 'blood_ai_homework.txt')">💾 Скачать решение</button>
+      </div>
+      <div id="hwResult" class="chat-box"></div>
+    </div>
+
+    <div id="image" class="page">
+      <h2>Генератор картинок</h2>
+      <div class="row">
+        <span class="preset-chip" onclick="setImgPrompt('dark cyberpunk city, blood red neon, rain, 8k')">Киберпанк</span>
+        <span class="preset-chip" onclick="setImgPrompt('epic demonic skull, glowing red runes, dark fantasy')">Демон</span>
+        <span class="preset-chip" onclick="setImgPrompt('anime warrior with crimson katana, night city')">Аниме-воин</span>
+      </div>
+      <textarea id="imgPrompt" placeholder="Опиши картинку..."></textarea>
+      <div class="row">
+        <button class="btn" id="genImgBtn" onclick="generateImage()">Сгенерировать</button>
+        <a id="imgDownload" class="btn ghost" style="display:none; text-decoration:none;" download="blood_ai.png">💾 Скачать</a>
+      </div>
+      <div class="status" id="imgStatus"></div>
+      <img id="imgOut" class="output-img">
+    </div>
+
+    <div id="video" class="page">
+      <h2>Генератор видео</h2>
+      <textarea id="vidPrompt" placeholder="Опиши сцену для видео..."></textarea>
+      <div class="row">
+        <select id="vidDuration">
+          <option value="3000">3 сек</option>
+          <option value="5000" selected>5 сек</option>
+          <option value="8000">8 сек</option>
+        </select>
+        <select id="vidEffect">
+          <option value="blood">Blood Embers</option>
+          <option value="glitch">Glitch Pulse</option>
+          <option value="zoom">Slow Zoom</option>
+        </select>
+        <button class="btn" id="genVidBtn" onclick="generateVideo()">Создать видео (.webm)</button>
+        <a id="vidDownload" class="btn ghost" style="display:none; text-decoration:none;" download="blood_ai_video.webm">💾 Скачать видео</a>
+      </div>
+      <div class="status" id="vidStatus"></div>
+      <video id="vidOut" class="output-video" controls></video>
+    </div>
+
+    <div id="code" class="page">
+      <h2>Lua / Помощник по коду</h2>
+      <div class="row">
+        <span class="preset-chip" onclick="setCodePrompt('Напиши полный Lua-скрипт для Roblox: ESP игроков с рамками и именами через Drawing API')">ESP</span>
+        <span class="preset-chip" onclick="setCodePrompt('Напиши полный Lua-скрипт для Roblox: Auto Farm с поиском ProximityPrompt и телепортом')">AutoFarm</span>
+        <span class="preset-chip" onclick="setCodePrompt('Объясни ошибку в Lua-скрипте и исправь её')">Фикс ошибки</span>
+      </div>
+      <textarea id="codeInput" placeholder="Опиши, какой скрипт нужен, или вставь ошибку..."></textarea>
+      <div class="row">
+        <button class="btn" onclick="generateCode()">Сгенерировать код</button>
+        <button class="btn ghost" onclick="downloadText('codeResult', 'blood_ai_code.lua')">💾 Скачать .lua</button>
+      </div>
+      <div id="codeResult" class="chat-box"></div>
+    </div>
+
+    <div id="synth" class="page">
+      <h2>Blood Synth (Web Audio)</h2>
+      <div class="synth-box">
+        <div><span id="synthDot" class="pulse-dot"></span><span id="synthLabel">Синтезатор остановлен</span></div>
+        <div class="row">
+          <button class="btn" id="synthBtn" onclick="toggleSynth()">▶ Включить бит</button>
+          <label class="status">Темп: <input id="synthBpm" type="range" min="70" max="160" value="110" oninput="document.getElementById('bpmVal').textContent=this.value"> <span id="bpmVal">110</span> BPM</label>
+        </div>
+        <div class="status">Генерирует мрачный дарк-синт с басом и пульсацией чисто в браузере, без интернета.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const AVATAR_HTML = `<svg class="ai-avatar"><use href="#blood-avatar"/></svg>`;
+
+function addAIMsg(box, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = AVATAR_HTML + `<div class="ai-text">${escapeHtml(text)}</div>`;
+  box.appendChild(div);
+  return div.querySelector('.ai-text');
+}
+
+// ===== ФОН: КРОВАВЫЕ ИСКРЫ =====
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+let embers = [];
+function resizeBg() {
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeBg);
+resizeBg();
+
+for (let i = 0; i < 55; i++) {
+  embers.push({
+    x: Math.random() * bgCanvas.width,
+    y: Math.random() * bgCanvas.height,
+    r: Math.random() * 2 + 0.5,
+    vy: -(Math.random() * 0.8 + 0.2),
+    vx: (Math.random() - 0.5) * 0.4,
+    a: Math.random() * 0.6 + 0.2
+  });
+}
+function drawBg() {
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  for (const e of embers) {
+    e.x += e.vx;
+    e.y += e.vy;
+    if (e.y < -10) { e.y = bgCanvas.height + 10; e.x = Math.random() * bgCanvas.width; }
+    bgCtx.beginPath();
+    bgCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+    bgCtx.fillStyle = `rgba(255, 40, 40, ${e.a})`;
+    bgCtx.fill();
+  }
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function askText(prompt) {
+  const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.text();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function speakText(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[*#`_]/g, '').slice(0, 600);
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = 'ru-RU';
+  utter.rate = 1.05;
+  window.speechSynthesis.speak(utter);
+}
+
+function downloadText(elementId, filename) {
+  const el = document.getElementById(elementId);
+  const text = el.innerText || el.textContent || '';
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+let recognition = null;
+let isListening = false;
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = document.getElementById('micBtn');
+  const status = document.getElementById('chatStatus');
+  if (!SR) {
+    status.textContent = 'Голосовой ввод не поддерживается этим браузером.';
+    return;
+  }
+  if (isListening) {
+    recognition.stop();
+    isListening = false;
+    btn.style.background = '';
+    status.textContent = '';
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = 'ru-RU';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => {
+    isListening = true;
+    btn.style.background = '#ff1e1e';
+    status.textContent = 'Слушаю...';
+  };
+  recognition.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('chatInput').value = text;
+    status.textContent = 'Распознано: ' + text;
+  };
+  recognition.onerror = (e) => { status.textContent = 'Ошибка микрофона: ' + e.error; };
+  recognition.onend = () => { isListening = false; btn.style.background = ''; };
+  recognition.start();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const box = document.getElementById('chatBox');
+  const status = document.getElementById('chatStatus');
+  const text = input.value.trim();
+  if (!text) return;
+
+  box.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(text)}</div>`);
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+  status.textContent = 'Blood AI думает...';
+
+  const aiTextEl = addAIMsg(box, '...');
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const reply = await askText('Ответь на русском языке кратко и по делу: ' + text);
+    aiTextEl.textContent = reply;
+    if (document.getElementById('ttsToggle').checked) speakText(reply);
+  } catch (e) {
+    aiTextEl.textContent = 'Ошибка сети: ' + e.message;
+  }
+  status.textContent = '';
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearChat() {
+  const box = document.getElementById('chatBox');
+  box.innerHTML = '';
+  addAIMsg(box, 'Чат очищен. Спрашивай заново.');
+}
+
+function calcExpression() {
+  const expr = document.getElementById('hwExpression').value.trim();
+  const box = document.getElementById('hwResult');
+  if (!expr) return;
+  try {
+    if (!/^[0-9+\-*/().\s%]+$/.test(expr)) throw new Error('Только цифры и знаки + - * / ( )');
+    const result = Function('"use strict"; return (' + expr + ')')();
+    box.insertAdjacentHTML('beforeend', `<div class="msg user">Пример: ${escapeHtml(expr)}</div>`);
+    addAIMsg(box, 'Ответ: ' + result);
+  } catch (e) {
+    addAIMsg(box, 'Ошибка: ' + e.message);
+  }
+}
+
+async function solveHomework() {
+  const subject = document.getElementById('subject').value;
+  const task = document.getElementById('hwInput').value.trim();
+  const box = document.getElementById('hwResult');
+  if (!task) return;
+
+  box.insertAdjacentHTML('beforeend', `<div class="msg user">[${subject}] ${escapeHtml(task)}</div>`);
+  const aiTextEl = addAIMsg(box, 'Решаю...');
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const prompt = `Ты Blood AI. Реши школьное задание по предмету "${subject}" на русском языке. Объясни по шагам, кратко и понятно для ученика:\n${task}`;
+    aiTextEl.textContent = await askText(prompt);
+  } catch (e) {
+    aiTextEl.textContent = 'Ошибка: ' + e.message;
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function setImgPrompt(text) { document.getElementById('imgPrompt').value = text; }
+
+async function generateImage() {
+  const prompt = document.getElementById('imgPrompt').value.trim();
+  const imgOut = document.getElementById('imgOut');
+  const status = document.getElementById('imgStatus');
+  const dl = document.getElementById('imgDownload');
+  const btn = document.getElementById('genImgBtn');
+  if (!prompt) return;
+
+  btn.disabled = true;
+  status.textContent = 'Генерирую картинку...';
+  dl.style.display = 'none';
+
+  const seed = Math.floor(Math.random() * 1000000);
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=768&seed=${seed}&nologo=true`;
+
+  imgOut.style.display = 'block';
+  imgOut.src = url;
+  imgOut.onload = () => {
+    status.textContent = 'Готово!';
+    dl.href = url;
+    dl.style.display = 'inline-block';
+    btn.disabled = false;
+  };
+  imgOut.onerror = () => {
+    status.textContent = 'Не удалось загрузить картинку. Попробуй другой запрос.';
+    btn.disabled = false;
+  };
+}
+
+async function generateVideo() {
+  const prompt = document.getElementById('vidPrompt').value.trim();
+  const status = document.getElementById('vidStatus');
+  const vidOut = document.getElementById('vidOut');
+  const dl = document.getElementById('vidDownload');
+  const btn = document.getElementById('genVidBtn');
+  const duration = parseInt(document.getElementById('vidDuration').value, 10);
+  const effect = document.getElementById('vidEffect').value;
+  if (!prompt) return;
+
+  btn.disabled = true;
+  status.textContent = '1/2 Генерирую кадр...';
+
+  try {
+    const seed = Math.floor(Math.random() * 1000000);
+    const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1280&height=720&seed=${seed}&nologo=true`;
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = imgUrl;
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+
+    status.textContent = '2/2 Рендерю видео...';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280;
+    canvas.height = 720;
+    const ctx = canvas.getContext('2d');
+
+    const stream = canvas.captureStream(30);
+    let mime = 'video/webm;codecs=vp9';
+    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+    const recorder = new MediaRecorder(stream, { mimeType: mime });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.start();
+
+    const start = performance.now();
+    const particles = Array.from({ length: 45 }, () => ({
+      x: Math.random() * 1280,
+      y: Math.random() * 720,
+      r: Math.random() * 4 + 1,
+      vy: Math.random() * 2.5 + 1
+    }));
+
+    function frame(now) {
+      const t = Math.min((now - start) / duration, 1);
+      ctx.clearRect(0, 0, 1280, 720);
+      const scale = effect === 'zoom' ? 1.0 + 0.25 * t : 1.05 + 0.12 * t;
+      ctx.save();
+      ctx.translate(640, 360);
+      if (effect === 'glitch') ctx.rotate(Math.sin(t * 40) * 0.025);
+      else ctx.rotate(Math.sin(t * Math.PI * 2) * 0.015);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, -640, -360, 1280, 720);
+      ctx.restore();
+
+      if (effect === 'glitch') {
+        for (let i = 0; i < 6; i++) {
+          if (Math.random() > 0.65) {
+            const sy = Math.random() * 720;
+            const sh = Math.random() * 25 + 5;
+            const dx = (Math.random() - 0.5) * 40;
+            ctx.drawImage(canvas, 0, sy, 1280, sh, dx, sy, 1280, sh);
+          }
+        }
+      }
+
+      if (effect === 'blood' || effect === 'glitch') {
+        ctx.fillStyle = 'rgba(255, 30, 30, 0.75)';
+        particles.forEach(p => {
+          p.y += p.vy;
+          if (p.y > 720) { p.y = -10; p.x = Math.random() * 1280; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      const grad = ctx.createRadialGradient(640, 360, 240, 640, 360, 760);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, `rgba(120, 0, 0, ${0.3 + 0.3 * Math.sin(t * 20)})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      if (t < 1) requestAnimationFrame(frame);
+      else recorder.stop();
+    }
+    requestAnimationFrame(frame);
+
+    await new Promise(res => { recorder.onstop = res; });
+
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const videoUrl = URL.createObjectURL(blob);
+    vidOut.src = videoUrl;
+    vidOut.style.display = 'block';
+    dl.href = videoUrl;
+    dl.style.display = 'inline-block';
+    status.textContent = 'Видео готово!';
+  } catch (e) {
+    status.textContent = 'Ошибка видео: ' + e.message;
+  }
+  btn.disabled = false;
+}
+
+function setCodePrompt(text) { document.getElementById('codeInput').value = text; }
+
+async function generateCode() {
+  const input = document.getElementById('codeInput').value.trim();
+  const box = document.getElementById('codeResult');
+  if (!input) return;
+
+  box.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(input)}</div>`);
+  const aiTextEl = addAIMsg(box, 'Пишу код...');
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const prompt = `Ты Blood AI, эксперт по Lua и Roblox. Дай полный рабочий ответ на русском с кодом в блоках. Запрос:\n${input}`;
+    aiTextEl.textContent = await askText(prompt);
+  } catch (e) {
+    aiTextEl.textContent = 'Ошибка: ' + e.message;
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+let audioCtx = null;
+let synthTimer = null;
+let synthPlaying = false;
+let stepIndex = 0;
+
+function toggleSynth() {
+  const btn = document.getElementById('synthBtn');
+  const dot = document.getElementById('synthDot');
+  const label = document.getElementById('synthLabel');
+
+  if (synthPlaying) {
+    synthPlaying = false;
+    clearInterval(synthTimer);
+    if (audioCtx) audioCtx.suspend();
+    btn.textContent = '▶ Включить бит';
+    dot.classList.remove('live');
+    label.textContent = 'Синтезатор остановлен';
+    return;
+  }
+
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume();
+  synthPlaying = true;
+  stepIndex = 0;
+  btn.textContent = '⏹ Остановить';
+  dot.classList.add('live');
+  label.textContent = 'Играет Blood Synth...';
+
+  const bassPattern = [0, 0, 3, 0, 5, 0, 3, 0, 0, 0, 7, 0, 5, 3, 0, 0];
+
+  function playStep() {
+    if (!synthPlaying) return;
+    const bpm = parseInt(document.getElementById('synthBpm').value, 10);
+    const stepDur = (60 / bpm) / 2;
+    const now = audioCtx.currentTime;
+
+    const semitone = bassPattern[stepIndex % bassPattern.length];
+    const freq = 55 * Math.pow(2, semitone / 12);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, now);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(420, now);
+    filter.frequency.exponentialRampToValueAtTime(120, now + stepDur);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + stepDur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + stepDur);
+
+    if (stepIndex % 4 === 0) {
+      const kOsc = audioCtx.createOscillator();
+      const kGain = audioCtx.createGain();
+      kOsc.frequency.setValueAtTime(140, now);
+      kOsc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+      kGain.gain.setValueAtTime(0.35, now);
+      kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      kOsc.connect(kGain);
+      kGain.connect(audioCtx.destination);
+      kOsc.start(now);
+      kOsc.stop(now + 0.2);
+    }
+    stepIndex++;
+  }
+
+  playStep();
+  synthTimer = setInterval(playStep, (60 / parseInt(document.getElementById('synthBpm').value, 10)) / 2 * 1000);
+}
+
+// Стартовое сообщение с аватаркой
+addAIMsg(document.getElementById('chatBox'), 'Привет! Я Blood AI. Спроси что угодно или нажми 🎤.');
+</script>
+</body>
+</html>
